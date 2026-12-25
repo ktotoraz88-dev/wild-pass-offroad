@@ -92,7 +92,8 @@ const cities=[['Казань',49,55.8],['Москва',37.6,55.75],['Калин�
 for(let id of ['from','to'])cities.forEach(([name],i)=>$(id).add(new Option(name,i)))
 $('to').value=1
 let job=null,money=0,target=0,view=0,notice=''
-try{money=Number(localStorage.kamMoney)||0;for(let id of ['sens','auto','quality','weather','volume'])if(localStorage['kam'+id])$(id).value=localStorage['kam'+id]}catch{}
+try{money=Number(localStorage.kamMoney)||0;for(let id of ['sens','auto','quality','weather','volume'])if(localStorage['kam'+id])$(id).value=({'Сухое':'Ясно','Мокрое':'Дождь'})[localStorage['kam'+id]]||localStorage['kam'+id]}catch{}
+if($('weather').selectedIndex<0)$('weather').selectedIndex=0
 const rad=Math.PI/180
 const points=cities.map(([n,a,b])=>[6.666667*a-111,300*(2-Math.asinh(Math.tan(b*rad))*4/Math.PI)+62])
 let bg=''
