@@ -1,13 +1,13 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Дикий перевал — КамАЗ</title><style>body{margin:0;background:#17232c;color:white;font:16px system-ui;overflow:hidden}canvas{display:block}#hud{position:absolute;top:16px;left:16px;background:#111d;padding:18px;border-radius:12px;white-space:pre-line;font-variant-numeric:tabular-nums}#help{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#111d;padding:12px;border-radius:8px}#err{position:absolute;top:40%;left:10%}</style><div id="hud">Загрузка 3D…</div><div id="help">W газ · S тормоз · A/D передачи · M авто · мышь руль · C камера · R сброс</div><div id="err"></div><style>
 body{background:#102029}#hud,#help,button,select{background:#101d29ed;color:#f6fafc;border:1px solid #ffffff24;border-radius:10px;font:600 14px system-ui;padding:12px}#help{width:max-content;max-width:90vw;pointer-events:none}#hud{line-height:1.75}button,select{cursor:pointer}button:hover,.go{background:#ffad44;color:#101920}dialog{border:1px solid #ffffff29;background:#0d1925f7;color:white;width:min(760px,88vw);padding:22px;border-radius:20px;box-shadow:0 24px 80px #0006}dialog::backdrop{background:#08152860}h2{margin:0 0 12px;letter-spacing:2px}small,b{color:#ffb34e}nav,label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}label{justify-content:space-between}#map{aspect-ratio:3;position:relative;overflow:hidden;border-radius:10px;background:#243947}#map img{position:absolute;width:33.34%;height:100%;opacity:.65;filter:invert(1) hue-rotate(180deg) saturate(.5)}svg{position:absolute;width:100%;height:100%;inset:0}circle{cursor:pointer}text{pointer-events:none;fill:white;font:bold 13px system-ui;stroke:#12202e;stroke-width:3;paint-order:stroke}#menu{position:absolute;right:12px;top:12px}#touch{display:none}@media(pointer:coarse){#help{display:none}#touch{display:flex;position:absolute;bottom:10px;width:100%;justify-content:space-around;touch-action:none;user-select:none}#touch button{padding:18px}}
-</style><button id="menu">☰ Меню</button><div id="touch"></div>
+</style><style>#effects{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#hud,#menu,#touch,#help{z-index:2}#help{left:16px;transform:none;font-size:12px}@media(max-width:980px){#help{display:none}}#hud{font-size:13px;border-left:3px solid #ffac40}</style><canvas id="effects"></canvas><button id="menu">☰ Меню</button><div id="touch"></div>
 <dialog id="panel"><small>ДИКИЙ ПЕРЕВАЛ　 /　 КАМАЗ 6×4</small><h2>Дальние рейсы</h2>
 <nav><button id="resume" class="go">На трассу</button><button id="jobs">Заказы и карта</button><button id="prefs">Настройки</button></nav>
 <section id="routes"><div id="map"></div><small>Игровые маршруты 1:100 · <a style="color:white" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></small>
 <label>Откуда<select id="from"></select>Куда<select id="to"></select></label>
 <label>Груз<select id="cargo"><option>Запчасти · 3 т</option><option>Лес · 8 т</option><option>Сталь · 14 т</option></select></label>
 <p id="info"></p><nav><button id="take" class="go">Взять заказ</button><button id="free">Свободная езда</button></nav></section>
-<section id="settings" hidden><label>Коробка · 18 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Покрытие<select id="weather"><option>Сухое</option><option>Мокрое</option><option>Снег</option></select></label><label>Графика<select id="quality"><option>Высокая</option><option>Экономная</option></select></label>Спортивный дизель · 4 турбины · 1 800 л.с. · 2 600 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><b id="balance"></b></dialog><script type="module">
+<section id="settings" hidden><label>Коробка · 18 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Погода<select id="weather"><option>Ясно</option><option>Дождь</option><option>Снег</option></select></label><label>Громкость<input type="range" id="volume" min="0" max="100" value="44"></label><label>Графика<select id="quality"><option>Высокая</option><option>Экономная</option></select></label>Спортивный дизель · 4 турбины · 1 800 л.с. · 3 000 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><b id="balance"></b></dialog><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0xa6c8df);scene.fog=new T.FogExp2(0xa6c8df,.0018);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,1800);const canvas=document.createElement('canvas')
 let renderer
@@ -15,15 +15,18 @@ try{renderer=new T.WebGLRenderer({antialias:true})}catch{
 renderer={domElement:canvas,setSize(w,h){canvas.width=w;canvas.height=h},setPixelRatio(){},shadowMap:{},render:drawRoad}}
 function drawRoad(){
 const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,f=Math.min(w,h*1.65),y=h*.37,center=w/2-heading*f*.48
-let sky=c.createLinearGradient(0,0,0,y);sky.addColorStop(0,'#5e96c0');sky.addColorStop(1,'#ffefd2')
+let mode=$('weather').selectedIndex;let sky=c.createLinearGradient(0,0,0,y);sky.addColorStop(0,['#3679b8','#465669','#8192a3'][mode]);sky.addColorStop(1,mode?'#d8e2ee':'#ffefd2')
 function rect(color,a,b,d,e){c.fillStyle=color;c.fillRect(a,b,d,e)}
 rect(sky,0,0,w,h);rect('#'+grass.color.getHexString(),0,y,w,h)
-for(let i=-2;i<15;i++){c.fillStyle=i%2?'#69888b':'#829da0';c.beginPath();c.moveTo(i*w/12,y);c.lineTo((i+2)*w/12,y-h*(.05+.12*Math.abs(Math.sin(i))));c.lineTo((i+4)*w/12,y);c.fill()}
+if(!mode){let halo=c.createRadialGradient(w*.22,h*.18,5,w*.22,h*.18,h*.28);halo.addColorStop(0,'#fffadf');halo.addColorStop(1,'#ffecb100');rect(halo,0,0,w,y)}
+for(let j=0;j<3;j++){c.fillStyle=(mode===2?['#c6d3e2','#bacadc','#9caec0']:['#97adbf','#718c9c','#4d6972'])[j];c.beginPath();c.moveTo(0,y)
+for(let i=0;i<=300;i++){let p=i*.035+j*3;c.lineTo(w*i/300,y-h*(.13-j*.034+.034*Math.sin(p*3)+.015*Math.sin(p*7)+.004*Math.sin(p*32)))}c.lineTo(w,y);c.fill()}
 function strip(color,left,right,a,b){
 c.fillStyle=color;c.beginPath()
 for(let [n,d] of [[left,a],[right,a],[right,b],[left,b]])c.lineTo(center+(n-x)*f/d,y+4*f/d)
 c.fill()}
 strip('#'+asphalt.color.getHexString(),-6,6,1,2000)
+for(let u of [-4,-2,2,4])strip(mode===2?'#84929e':'#0002',u-.32,u+.32,1,1600)
 for(let s of [-6,5.85])strip('white',s,s+.15,1,1800)
 for(let i=40;i>=0;i--){
 let d=i*10+10-travel%10
@@ -32,12 +35,15 @@ strip('#fff',-.08,.08,d,d+4)
 for(let s of [-1,1]){
 let q=f/d,a=center+(s*10-x)*q,b=y+4*q
 rect('#584433',a-.2*q,b-3*q,.4*q,3*q)
-c.fillStyle='#254f43';c.beginPath();c.moveTo(a-2*q,b-q);c.lineTo(a,b-8*q);c.lineTo(a+2*q,b-q);c.fill()
+for(let n=0;n<4;n++){let r=(2.6-n*.36)*q,t=b-(1+n*1.35)*q;c.fillStyle=mode===2?'#b7c8cd':['#183932','#214637','#275343','#346051'][n];c.beginPath();c.moveTo(a-r,t);c.lineTo(a,t-4*q);c.lineTo(a+r,t);c.fill()}
 rect('#e2e7e8',center+(s*6.6-x)*q,b-q,.17*q,q)}}
 if(view===1)return
 c.save();c.translate(w/2,h*.85);c.scale(f/(view?1400:900),f/(view?1400:900));c.rotate(-roll)
-rect('#20242b',-91,-87,182,89);rect('#ec7324',-85,-203,170,135);rect('#33424c',-87,-162,174,106)
+c.fillStyle='#0005';c.beginPath();c.ellipse(0,0,126,17,0,0,7);c.fill()
+for(let s of [-1,1]){rect('#111820',s*72-17,-89,34,91);rect('#121e27',s*96-7,-180,14,30);rect('#adbbc3',s*96-5,-178,10,23)}
+rect('#20242b',-91,-87,182,59);rect('#ec7324',-85,-203,170,135);rect('#33424c',-87,-162,174,106)
 for(let i=-4;i<=4;i++)rect('#71838b',i*19-8,-158,16,96)
+rect('#1a2631',-39,-126,78,22);c.fillStyle='white';c.font='bold 15px system-ui';c.textAlign='center';c.fillText('КАМАЗ',0,-110)
 rect('#ffba47',-87,-67,174,5);rect('#abb8ba',-90,-36,180,9)
 for(let i of [-1,1])rect(pressure>.1?'#ff5445':'#b72123',i*67-14,-52,28,12)
 c.restore()}
@@ -46,31 +52,37 @@ const mat=(color)=>new T.MeshStandardMaterial({color});const asphalt=mat(0x42464
 const ground=box(scene,0,-.2,0,1800,.3,1800,grass);const road=new T.Group();scene.add(road);for(let i=-12;i<=12;i++){const z=i*80;box(road,0,0,z,12,.08,80,asphalt);for(let x of [-5.7,5.7])box(road,x,.05,z,.12,.02,80,white);for(let j=0;j<8;j++)box(road,0,.05,z-35+j*10,.14,.02,4,white);for(let side of [-1,1]){box(road,side*7,.45,z,.15,.9,80,steel);for(let j=0;j<4;j++){let x=side*(15+(((i+24)%12*((i+24)%12)+j*13)%20));let zz=z+j*19;box(road,x,1.5,zz,.35,3,.35,mat(0x66513b));let tree=new T.Mesh(new T.ConeGeometry(2.4,6,7),mat(0x36552c));tree.position.set(x,5,zz);road.add(tree)}}}
 const truck=new T.Group();scene.add(truck);box(truck,0,1.05,0,2.45,.45,7,steel);box(truck,0,2.35,-2.1,2.5,2.5,2.3,orange);box(truck,0,2.85,-3.27,2.18,.85,.035,glass);box(truck,0,1.65,-3.3,2.1,.55,.06,rubber);for(let x of [-.9,.9])box(truck,x,1.35,-3.35,.4,.25,.1,white);box(truck,0,2.1,1.3,2.5,1.65,4.4,steel);box(truck,0,3,1.3,2.2,.1,4.1,rubber);const wheels=[];for(let z of [-2.3,1.2,2.65])for(let x of [-1.25,1.25]){const pivot=new T.Group();pivot.position.set(x,.59,z);truck.add(pivot);const tire=new T.Mesh(new T.CylinderGeometry(.59,.59,.42,24),rubber);tire.rotation.z=Math.PI/2;pivot.add(tire);const hub=new T.Mesh(new T.CylinderGeometry(.3,.3,.44,16),steel);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push({pivot,tire,hub,front:z<0})}
 const limits=[32,44,56,68,80,92,104,116,128,140,152,165,179,194,210,226,242,260]
-let speed=0,x=2.7,z=0,heading=0,yaw=0,steer=0,gear=1,shift=0,rpm=700,boost=0,pressure=0,roll=0,pitch=0,travel=0
+let speed=0,x=2.7,z=0,heading=0,yaw=0,steer=0,gear=1,shift=0,rpm=700,boost=0,pressure=0,roll=0,pitch=0,travel=0,slip=0
 function step(dt,gas,brake,input,mass,mu,automatic){
 shift=Math.max(0,shift-dt)
-let km=speed*3.6,limit=limits[gear-1],raw=km*2600/limit
+let km=speed*3.6,limit=limits[gear-1],raw=km*3000/limit
 if(automatic&&!shift){
-if(raw>2410&&gear<18){gear++;shift=.22}
+if(raw>2770&&gear<18){gear++;shift=.22}
 else if(gear>1&&km<limits[gear-2]*.84){gear--;shift=.16}}
-rpm=Math.max(gas?1150:700,Math.min(2600,raw))
+limit=limits[gear-1];raw=km*3000/limit
+let goal=Math.min(3000,Math.max(gas&&!brake?1050:700,raw))
+rpm+=(goal-rpm)*dt*(shift?10:17)
 boost+=((gas&&!brake?1:0)-boost)*dt*3
 pressure+=((brake?1:0)-pressure)*dt*6
-let ratio=2600*.59*Math.PI/30*3.6/limit
-let torque=5700*Math.min(1,12600/rpm*0.99/5.7)*(.55+.45*boost)
-let drive=gas&&!brake&&!shift&&raw<2600?torque*ratio*.93/.59:0
+let ratio=3000*.59*Math.PI/30*3.6/limit
+let torque=5700*Math.min(1,13000/rpm*0.99/5.7)*(.55+.45*boost)
+let drive=gas&&!brake&&!shift&&raw<3000?torque*ratio*.93/.59:0
 let drag=mass*.075+3*speed*speed+(!gas&&raw>800?ratio*450:0)
-let acc=(Math.min(drive,mass*mu*5.7)-drag-pressure*mass*6.4)/mass
+let longitudinal=Math.max(-mu*9.81*.96,Math.min(drive/mass,mu*5.7)-pressure*6.7)
+let acc=longitudinal-drag/mass
 speed=Math.max(0,Math.min(250/3.6,speed+acc*dt))
-let grip=Math.sqrt(Math.max(.04,(mu*9.81)**2-acc**2))
+let grip=Math.sqrt(Math.max(.04,(mu*9.81)**2-longitudinal**2))
 steer+=(input*.55/(1+.012*speed**2)-steer)*dt*5
 let desired=speed*Math.tan(steer)/4.3
-yaw+=(Math.sign(desired)*Math.min(Math.abs(desired),grip/Math.max(1,speed))-yaw)*dt*8
+let actual=Math.sign(desired)*Math.min(Math.abs(desired),grip/Math.max(1,speed))
+yaw+=(actual-yaw)*dt*(4+6*mu)
+let slide=Math.min(1,speed/9)*Math.max(-.24,Math.min(.24,(desired-actual)*.35+yaw*(.9-mu)*.5))
+slip+=(slide-slip)*dt*(1.15+8*mu*mu+Math.max(0,6-speed))
 heading=Math.max(-1.25,Math.min(1.25,heading+yaw*dt))
-x+=Math.sin(heading)*speed*dt
+x+=Math.sin(heading-slip)*speed*dt
 let edge=6.9-1.47*Math.cos(heading)-3.5*Math.abs(Math.sin(heading))
-if(Math.abs(x)>edge){x=Math.sign(x)*edge;speed*=Math.cos(heading)*Math.exp(-dt*.65);heading=0;yaw=0}
-let distance=speed*Math.cos(heading)*dt
+if(Math.abs(x)>edge){x=Math.sign(x)*edge;speed*=Math.cos(heading)*Math.exp(-dt*.65);heading=0;yaw=slip=0}
+let distance=speed*Math.cos(heading-slip)*dt
 travel+=distance;z-=distance
 roll+=(yaw*speed*.012*(mass/18000)-roll)*dt*4
 pitch+=((speed?acc:0)*.007-pitch)*dt*5
@@ -80,7 +92,7 @@ const cities=[['Казань',49,55.8],['Москва',37.6,55.75],['Калин�
 for(let id of ['from','to'])cities.forEach(([name],i)=>$(id).add(new Option(name,i)))
 $('to').value=1
 let job=null,money=0,target=0,view=0,notice=''
-try{money=Number(localStorage.kamMoney)||0;for(let id of ['sens','auto','quality','weather'])if(localStorage['kam'+id])$(id).value=localStorage['kam'+id]}catch{}
+try{money=Number(localStorage.kamMoney)||0;for(let id of ['sens','auto','quality','weather','volume'])if(localStorage['kam'+id])$(id).value=localStorage['kam'+id]}catch{}
 const rad=Math.PI/180
 const points=cities.map(([n,a,b])=>[6.666667*a-111,300*(2-Math.asinh(Math.tan(b*rad))*4/Math.PI)+62])
 let bg=''
@@ -101,7 +113,7 @@ $('map').onclick=e=>{if(e.target.dataset.i){$('to').value=e.target.dataset.i;pre
 $('routes').onchange=preview
 $('jobs').onclick=()=>{$('settings').hidden=true;$('routes').hidden=false}
 $('prefs').onclick=()=>{$('settings').hidden=false;$('routes').hidden=true}
-function reset(){speed=heading=yaw=target=steer=pressure=boost=shift=roll=pitch=0;x=2.7;gear=1}
+function reset(){speed=heading=slip=yaw=target=steer=pressure=boost=shift=roll=pitch=0;rpm=700;x=2.7;gear=1}
 function pause(){keys.clear();target=0;preview();if(!panel.open)panel.showModal()}
 $('menu').onclick=pause
 $('resume').onclick=()=>panel.close()
@@ -112,9 +124,9 @@ renderer.setPixelRatio($('quality').selectedIndex?1:Math.min(devicePixelRatio,1.
 renderer.shadowMap.enabled=!$('quality').selectedIndex
 let wet=$('weather').selectedIndex
 grass.color.set([0x82934e,0x54684a,0xe6edf2][wet])
-asphalt.color.set([0x41444a,0x232b34,0x858d98][wet])
-scene.fog.color.set([0xbcd9ee,0x899eae,0xd4e1ea][wet]);scene.background.copy(scene.fog.color)
-try{for(let id of ['sens','auto','quality','weather'])localStorage['kam'+id]=$(id).value}catch{}}
+asphalt.color.set([0x41444a,0x232b34,0xd3dde2][wet])
+scene.fog.color.set([0xbcd9ee,0x899eae,0xd4e1ea][wet]);scene.background.copy(scene.fog.color);environment(wet)
+try{for(let id of ['sens','auto','quality','weather','volume'])localStorage['kam'+id]=$(id).value}catch{}}
 $('settings').onchange=settings
 function press(code){
 if(panel.open)return
@@ -158,6 +170,122 @@ const hills=new T.InstancedMesh(new T.ConeGeometry(1,1,9),mat(0x536e66),100)
 let obj=new T.Object3D()
 for(let i=0;i<100;i++){obj.position.set((i%2?1:-1)*(150+60*Math.sin(i%48)),0,i*20-1000);obj.scale.set(85,65+44*Math.sin(i%48*4),100);obj.updateMatrix();hills.setMatrixAt(i,obj.matrix)}
 road.add(hills)
+const skyDome=new T.Mesh(new T.SphereGeometry(860,32,20),new T.ShaderMaterial({
+side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color()},low:{value:new T.Color()},shine:{value:1}},
+vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'varying vec3 dir;uniform vec3 top,low;uniform float shine;void main(){vec3 v=normalize(dir);float s=max(dot(v,normalize(vec3(-.43,.29,-1.))),0.);vec3 k=mix(low,top,smoothstep(0.,.72,v.y));gl_FragColor=vec4(k+vec3(1.,.72,.35)*(pow(s,28.)*.38+pow(s,1800.)*2.)*shine,1.);\n#include <colorspace_fragment>\n}'}))
+scene.add(skyDome)
+const forestMat=mat(0x244d40),forest=new T.InstancedMesh(new T.ConeGeometry(1,1,9),forestMat,4800)
+for(let i=0;i<1600;i++){
+let j=i%800,side=i<800?-1:1,seed=Math.sin(j*73.9+side*2),height=6+4*seed
+for(let n=0;n<3;n++){
+obj.position.set(side*(13+Math.abs(Math.sin(j*16.1))*57),height*(.45+n*.23),j*1.2-480)
+obj.scale.set(height*(.33-n*.061),height*.66,height*(.33-n*.061))
+obj.updateMatrix();forest.setMatrixAt(i*3+n,obj.matrix)}}
+scene.add(forest);for(let n of [-960,960]){let row=forest.clone(false);row.position.z=n;forest.add(row)}
+const surface=document.createElement('canvas');surface.width=512;surface.height=1024
+let tex=new T.CanvasTexture(surface);tex.wrapT=T.RepeatWrapping;tex.repeat.y=4;tex.anisotropy=4;asphalt.map=tex
+function environment(mode){
+if(environment.prev===mode)return;environment.prev=mode;let sky=skyDome.material.uniforms
+sky.top.value.set([0x2474bc,0x405266,0x8295a8][mode]);sky.low.value.copy(scene.fog.color);sky.shine.value=mode?0:1
+sun.intensity=mode?1.1:2.55;scene.fog.density=[.004,.008,.011][mode]
+forestMat.color.set(mode===2?0xa2bbbb:0x264f42)
+hills.material.color.set(mode===2?0xe2ebf5:0x526c70)
+asphalt.roughness=mode===1?.26:.87
+const c=surface.getContext('2d'),im=c.createImageData(512,1024)
+for(let i=0;i<im.data.length;i+=4){
+let u=(i/4%512)/512,track=Math.abs(Math.abs(u-.5)-.25),tire=Math.exp(-((track-.088)**2)/.0018)
+let v=230+Math.random()*26-tire*(mode===2?103:28)
+if(mode===1)v-=Math.random()*46
+im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
+c.putImageData(im,0,0);tex.needsUpdate=true}
+for(let s of [-1,1]){
+box(truck,s*1.18,3.04,1.3,.09,.13,4.52,dark)
+box(truck,s*.93,.8,3.63,.37,.075,.05,white)
+box(truck,s*1.15,2.52,3.63,.07,.45,.06,steel)
+for(let i=0;i<3;i++)box(truck,s*(.63+i*.18),1.08,3.63,.125,.11,.07,i===2?gold:red)}
+let plate=document.createElement('canvas');plate.width=512;plate.height=100
+let pc=plate.getContext('2d');pc.fillStyle='#192833';pc.fillRect(0,0,512,100);pc.font='bold 76px system-ui';pc.textAlign='center';pc.fillStyle='white';pc.fillText('КАМАЗ',256,78)
+box(truck,0,2.05,3.65,1.39,.28,.05,new T.MeshBasicMaterial({map:new T.CanvasTexture(plate)}))
+
+let ac,bus,voices=[],oldGear=1,hiss,noise
+function audioStart(){
+if(!window.AudioContext)return
+if(ac){if(ac.state==='suspended')ac.resume();return}
+ac=new AudioContext()
+bus=ac.createGain();bus.gain.value=0;bus.connect(ac.destination)
+for(let [n,v] of [[.5,.09],[1,.24],[2,.13],[3,.055],[5,.025],[12,.01]]){
+let o=ac.createOscillator(),g=ac.createGain()
+o.type=n===1?'triangle':'sine';o.connect(g);g.connect(bus);g.gain.value=0;o.start();voices.push({o,g,n,v})}
+noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
+let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
+let source=ac.createBufferSource(),filter=ac.createBiquadFilter()
+source.buffer=noise;source.loop=true;filter.frequency.value=1300
+hiss=ac.createGain();source.connect(filter);filter.connect(hiss);hiss.connect(bus);source.start()
+}
+window.addEventListener('pointerdown',audioStart)
+window.addEventListener('keydown',audioStart)
+function sound(){
+if(!ac)return
+let t=ac.currentTime,load=keys.has('KeyW')&&!shift&&!keys.has('KeyS')?boost:0
+bus.gain.setTargetAtTime(panel.open||document.hidden?0:+$('volume').value/100,t,.04)
+for(let {o,g,n,v} of voices){
+o.frequency.setTargetAtTime(n*rpm/15*(1+.004*Math.sin(t*32)),t,.018)
+g.gain.setTargetAtTime(v*(.38+load*.73)*(shift?.45:1),t,.035)}
+hiss.gain.setTargetAtTime(.006+speed*.001+Math.abs(slip)*.55+($('weather').selectedIndex===1?.085:0),t,.1)
+if(gear!==oldGear&&shift>0){
+let o=ac.createOscillator(),g=ac.createGain(),s=ac.createBufferSource(),f=ac.createBiquadFilter()
+o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(54,t+.11)
+g.gain.setValueAtTime(.36,t);g.gain.exponentialRampToValueAtTime(.001,t+.18)
+o.connect(g);g.connect(bus);o.start();o.stop(t+.2)
+s.buffer=noise;f.type='bandpass';f.frequency.value=1850;s.connect(f);f.connect(g);s.start(t+.025);s.stop(t+.2)}
+oldGear=gear}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();sound()}})
+
+const fx=$('effects'),ctx=fx.getContext('2d')
+let drops=Array.from({length:680},()=>[Math.random(),Math.random(),.25+.75*Math.random()])
+function overlay(dt,now){
+const w=innerWidth,h=innerHeight,c=ctx,weather=$('weather').selectedIndex
+let scale=Math.min(1.7,devicePixelRatio)
+if(fx.width!==Math.round(w*scale)||fx.height!==Math.round(h*scale)){fx.width=Math.round(w*scale);fx.height=Math.round(h*scale)}
+c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h)
+if(weather){
+let rain=weather===1
+c.fillStyle=rain?'#17355234':'#e0efff22';c.fillRect(0,0,w,h)
+c.strokeStyle='#e2f5ff88';c.fillStyle='#ffffffcf';c.beginPath()
+for(let d of drops){
+let k=d[2],dy=(rain?1.42:.18)*k
+d[1]+=dt*(dy+(d[1]-.38)*speed*.012*k)
+d[0]+=dt*k*((rain?-.12:.055*Math.sin(now*.001+k*15))+(d[0]-.5)*speed*.016-yaw*.7)
+if(d[1]>1.03||d[1]<-.04||d[0]<-.05||d[0]>1.05){d[0]=Math.random();d[1]=speed>24?Math.random()*.6:0}
+let a=w*d[0],b=h*d[1]
+c.moveTo(rain?a:a+k*2.7,b)
+if(rain)c.lineTo(a+k*(-3+(d[0]-.5)*speed*.5),b+k*23)
+else c.arc(a,b,k*2.7,0,Math.PI*2)}
+rain?c.stroke():c.fill()}
+let shade=c.createLinearGradient(0,h*.72,0,h);shade.addColorStop(0,'#0000');shade.addColorStop(1,'#05101e84');c.fillStyle=shade;c.fillRect(0,h*.72,w,h*.28)
+const r=Math.min(w*.114,h*.156,114),base=h-r-(matchMedia('(pointer:coarse)').matches?79:16)
+function gauge(cx,cy,R,val,max,count,unit,number,tach){
+c.save();c.translate(cx,cy);c.scale(R/100,R/100)
+let ang=t=>Math.PI*(.76+1.48*t)
+function arc(radius,a,b,width,color){c.beginPath();c.arc(0,0,radius,ang(a),ang(b));c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+c.beginPath();c.arc(0,0,98,0,7);c.fillStyle='#09131fef';c.fill();c.strokeStyle='#a1b1bf99';c.lineWidth=2;c.stroke()
+arc(89,0,1,6,'#374653');arc(89,0,val/max,6,tach?'#ffb44c':'#56dfdd')
+if(tach)arc(89,.9,1,6,'#ff5539')
+c.textAlign='center';c.textBaseline='middle'
+for(let i=0;i<=count*4;i++){
+let a=ang(i/(count*4)),u=Math.cos(a),v=Math.sin(a)
+c.strokeStyle=i%4?'#84929e':'white';c.lineWidth=i%4?1:2;c.beginPath();c.moveTo(u*84,v*84);c.lineTo(u*(i%4?81:76),v*(i%4?81:76));c.stroke()
+if(!(i%4)){c.fillStyle='#dae5ed';c.font='bold 11px system-ui';c.fillText(String(tach?i/8:i/4*20),u*65,v*65)}}
+c.save();c.rotate(ang(val/max));c.fillStyle='#ff643d';c.beginPath();c.moveTo(81,0);c.lineTo(39,-3);c.lineTo(39,3);c.fill();c.restore()
+c.fillStyle='#fff';c.font='bold '+(tach?29:39)+'px system-ui';c.fillText(number,0,0)
+c.fillStyle='#b8c5d2';c.font='600 12px system-ui';c.fillText(unit,0,27)
+c.fillStyle='#ffb44c';c.font='bold 18px system-ui';c.fillText(tach?'×1000':($('auto').selectedIndex?'M':'A')+gear,0,64)
+c.restore()}
+gauge(w-r-16,base,r,speed*3.6,260,13,'км/ч',Math.round(speed*3.6),false)
+gauge(w-2.85*r-19,base+r*.2,r*.8,rpm,3000,6,'об/мин',Math.round(rpm),true)
+if(Math.abs(slip)>.024){c.font='bold 15px system-ui';c.fillStyle='#ffb640';c.textAlign='center';c.fillText('ЗАНОС',w/2,h*.2)}
+}
 let last=performance.now(),bank=0
 function frame(now){
 if(panel.open&&now-last<100){requestAnimationFrame(frame);return}
@@ -166,7 +294,7 @@ if(!panel.open){
 bank+=dt
 let input=keys.has('ArrowRight')?1:keys.has('ArrowLeft')?-1:target
 while(bank>=1/120){
-step(1/120,keys.has('KeyW'),keys.has('KeyS'),input,job?.mass||18000,[.86,.52,.24][$('weather').selectedIndex],!$('auto').selectedIndex)
+step(1/120,keys.has('KeyW'),keys.has('KeyS'),input,job?.mass||18000,[.86,.57,.23][$('weather').selectedIndex],!$('auto').selectedIndex)
 bank-=1/120}
 if(job&&travel>=job.km*10){
 money+=job.pay;notice='Доставлено! +'+job.pay+' ₽'
@@ -182,7 +310,9 @@ let dir=new T.Vector3(Math.sin(heading),0,-Math.cos(heading))
 camera.position.copy(truck.position).addScaledVector(dir,view===1?3.5:view===2?-17:-11)
 camera.position.y=view===1?2.96+pitch*3:view===2?9:5.25
 camera.lookAt(truck.position.clone().addScaledVector(dir,view===1?55:7).add(new T.Vector3(0,view===1?2:1.55,0)))
-$('hud').textContent=Math.round(speed*3.6)+' км/ч　'+($('auto').selectedIndex?'M':'A')+gear+' / 18\n'+Math.round(rpm)+' об/мин　'+(job?.mass||18000)/1000+' т\n'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Свободная езда　'+(travel/1000).toFixed(1)+' км')
+$('hud').textContent=['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedIndex]+'   /   '+(job?.mass||18000)/1000+' т　'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Пробег　'+(travel/1000).toFixed(1)+' км')
+skyDome.position.copy(camera.position);forest.position.z=road.position.z
+sound();overlay(dt,now)
 renderer.render(scene,camera);requestAnimationFrame(frame)}
 settings();pause();requestAnimationFrame(frame)
 </script><script>window.addEventListener('error',()=>{document.querySelector('#err').textContent='Ошибка загрузки 3D. Проверь интернет и поддержку WebGL.'});</script></html>
