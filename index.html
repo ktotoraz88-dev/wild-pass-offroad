@@ -1,9 +1,156 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Дикий перевал — КамАЗ</title><style>body{margin:0;background:#17232c;color:white;font:16px system-ui;overflow:hidden}canvas{display:block}#hud{position:absolute;top:16px;left:16px;background:#111d;padding:18px;border-radius:12px;white-space:pre-line;font-variant-numeric:tabular-nums}#help{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#111d;padding:12px;border-radius:8px}#err{position:absolute;top:40%;left:10%}</style><div id="hud">Загрузка 3D…</div><div id="help">W газ · S тормоз · A/D передачи · мышь руль · C камера · R сброс</div><div id="err"></div><script type="module">
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Дикий перевал — КамАЗ</title><style>body{margin:0;background:#17232c;color:white;font:16px system-ui;overflow:hidden}canvas{display:block}#hud{position:absolute;top:16px;left:16px;background:#111d;padding:18px;border-radius:12px;white-space:pre-line;font-variant-numeric:tabular-nums}#help{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#111d;padding:12px;border-radius:8px}#err{position:absolute;top:40%;left:10%}</style><div id="hud">Загрузка 3D…</div><div id="help">W газ · S тормоз · A/D передачи · M авто · мышь руль · C камера · R сброс</div><div id="err"></div><style>
+body{background:#102029}#hud,#help,button,select{background:#101d29ed;color:#f6fafc;border:1px solid #ffffff24;border-radius:10px;font:600 14px system-ui;padding:12px}#help{width:max-content;max-width:90vw;pointer-events:none}#hud{line-height:1.75}button,select{cursor:pointer}button:hover,.go{background:#ffad44;color:#101920}dialog{border:1px solid #ffffff29;background:#0d1925f7;color:white;width:min(760px,88vw);padding:22px;border-radius:20px;box-shadow:0 24px 80px #0006}dialog::backdrop{background:#08152860}h2{margin:0 0 12px;letter-spacing:2px}small,b{color:#ffb34e}nav,label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}label{justify-content:space-between}#map{aspect-ratio:3;position:relative;overflow:hidden;border-radius:10px;background:#243947}#map img{position:absolute;width:33.34%;height:100%;opacity:.65;filter:invert(1) hue-rotate(180deg) saturate(.5)}svg{position:absolute;width:100%;height:100%;inset:0}circle{cursor:pointer}text{pointer-events:none;fill:white;font:bold 13px system-ui;stroke:#12202e;stroke-width:3;paint-order:stroke}#menu{position:absolute;right:12px;top:12px}#touch{display:none}@media(pointer:coarse){#help{display:none}#touch{display:flex;position:absolute;bottom:10px;width:100%;justify-content:space-around;touch-action:none;user-select:none}#touch button{padding:18px}}
+</style><button id="menu">☰ Меню</button><div id="touch"></div>
+<dialog id="panel"><small>ДИКИЙ ПЕРЕВАЛ　 /　 КАМАЗ 6×4</small><h2>Дальние рейсы</h2>
+<nav><button id="resume" class="go">На трассу</button><button id="jobs">Заказы и карта</button><button id="prefs">Настройки</button></nav>
+<section id="routes"><div id="map"></div><small>Игровые маршруты 1:100 · <a style="color:white" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></small>
+<label>Откуда<select id="from"></select>Куда<select id="to"></select></label>
+<label>Груз<select id="cargo"><option>Запчасти · 3 т</option><option>Лес · 8 т</option><option>Сталь · 14 т</option></select></label>
+<p id="info"></p><nav><button id="take" class="go">Взять заказ</button><button id="free">Свободная езда</button></nav></section>
+<section id="settings" hidden><label>Коробка · 18 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Покрытие<select id="weather"><option>Сухое</option><option>Мокрое</option><option>Снег</option></select></label><label>Графика<select id="quality"><option>Высокая</option><option>Экономная</option></select></label>Спортивный дизель · 4 турбины · 1 800 л.с. · 2 600 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><b id="balance"></b></dialog><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0xa6c8df);scene.fog=new T.FogExp2(0xa6c8df,.0018);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,1800);const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);scene.add(new T.HemisphereLight(0xe4f3ff,0x59613d,2));const sun=new T.DirectionalLight(0xffe6c1,2.4);sun.position.set(-50,90,30);scene.add(sun);
 const mat=(color)=>new T.MeshStandardMaterial({color});const asphalt=mat(0x42464a),grass=mat(0x687d42),white=mat(0xe5e5db),rubber=mat(0x202020),steel=mat(0x777e84),orange=mat(0xc95b19),glass=mat(0x263e50);function box(parent,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
-box(scene,0,-.2,0,1800,.3,1800,grass);const road=new T.Group();scene.add(road);for(let i=-12;i<=12;i++){const z=i*80;box(road,0,0,z,12,.08,80,asphalt);for(let x of [-5.7,5.7])box(road,x,.05,z,.12,.02,80,white);for(let j=0;j<8;j++)box(road,0,.05,z-35+j*10,.14,.02,4,white);for(let side of [-1,1]){box(road,side*7,.45,z,.15,.9,80,steel);for(let j=0;j<4;j++){let x=side*(15+((i*i+j*13)%20));let zz=z+j*19;box(road,x,1.5,zz,.35,3,.35,mat(0x66513b));let tree=new T.Mesh(new T.ConeGeometry(2.4,6,7),mat(0x36552c));tree.position.set(x,5,zz);road.add(tree)}}}
+const ground=box(scene,0,-.2,0,1800,.3,1800,grass);const road=new T.Group();scene.add(road);for(let i=-12;i<=12;i++){const z=i*80;box(road,0,0,z,12,.08,80,asphalt);for(let x of [-5.7,5.7])box(road,x,.05,z,.12,.02,80,white);for(let j=0;j<8;j++)box(road,0,.05,z-35+j*10,.14,.02,4,white);for(let side of [-1,1]){box(road,side*7,.45,z,.15,.9,80,steel);for(let j=0;j<4;j++){let x=side*(15+(((i+24)%12*((i+24)%12)+j*13)%20));let zz=z+j*19;box(road,x,1.5,zz,.35,3,.35,mat(0x66513b));let tree=new T.Mesh(new T.ConeGeometry(2.4,6,7),mat(0x36552c));tree.position.set(x,5,zz);road.add(tree)}}}
 const truck=new T.Group();scene.add(truck);box(truck,0,1.05,0,2.45,.45,7,steel);box(truck,0,2.35,-2.1,2.5,2.5,2.3,orange);box(truck,0,2.85,-3.27,2.18,.85,.035,glass);box(truck,0,1.65,-3.3,2.1,.55,.06,rubber);for(let x of [-.9,.9])box(truck,x,1.35,-3.35,.4,.25,.1,white);box(truck,0,2.1,1.3,2.5,1.65,4.4,steel);box(truck,0,3,1.3,2.2,.1,4.1,rubber);const wheels=[];for(let z of [-2.3,1.2,2.65])for(let x of [-1.25,1.25]){const pivot=new T.Group();pivot.position.set(x,.59,z);truck.add(pivot);const tire=new T.Mesh(new T.CylinderGeometry(.59,.59,.42,24),rubber);tire.rotation.z=Math.PI/2;pivot.add(tire);const hub=new T.Mesh(new T.CylinderGeometry(.3,.3,.44,16),steel);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push({pivot,tire,hub,front:z<0})}
-const keys=new Set();let gear=1,view=0,target=0,steer=0,speed=0,heading=0,x=2.8,z=0,rpm=650,roll=0,pitch=0;const ratios=[12.1,8.5,6.1,4.4,3.2,2.35,1.72,1.28,1,.78];addEventListener('keydown',e=>{keys.add(e.code);if(!e.repeat){if(e.code==='KeyD')gear=Math.min(10,gear+1);if(e.code==='KeyA')gear=Math.max(1,gear-1);if(e.code==='KeyC')view=1-view;if(e.code==='KeyR'){x=2.8;z=0;heading=speed=0}}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();target=0});addEventListener('pointermove',e=>target=T.MathUtils.clamp((e.clientX/innerWidth-.5)*2,-1,1));addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const hud=document.querySelector('#hud');let last=performance.now();function frame(now){const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;const gas=keys.has('KeyW'),brake=keys.has('KeyS');const ratio=ratios[gear-1]*4.1,mass=18000;const coupled=speed/.59*ratio*60/(2*Math.PI);rpm=Math.max(650,Math.min(2400,coupled+(gas?Math.max(0,1000-coupled):0)));const torque=gas&&coupled<2350?1850*Math.max(.35,1-Math.pow((rpm-1350)/1450,2)):0;const off=Math.abs(x)>6;const drive=Math.min(torque*ratio*.88/.59,mass*9.81*(off?.18:.45));const resistance=(speed>.02?mass*9.81*(off?.045:.008):0)+4.8*speed*speed;const acc=(drive-resistance-(brake?mass*5.5:0))/mass;speed=Math.max(0,Math.min(33,speed+acc*dt));steer+=(target*.48/(1+speed*.07)-steer)*Math.min(1,dt*3);heading+=speed/4.5*Math.tan(steer)*dt;x-=Math.sin(heading)*speed*dt;z-=Math.cos(heading)*speed*dt;if(z<-700||z>700||Math.abs(x)>700){x=2.8;z=0;heading=0}truck.position.set(x,0,z);truck.rotation.y=heading;roll+=(-steer*speed*.007-roll)*dt*4;pitch+=(-acc*.012-pitch)*dt*4;truck.rotation.z=roll;truck.rotation.x=pitch;for(const w of wheels){w.pivot.rotation.y=w.front?steer:0;w.tire.rotation.x-=speed*dt/.59;w.hub.rotation.x=w.tire.rotation.x}const offset=new T.Vector3(0,view?3.15:5.8,view?-2.65:12).applyAxisAngle(new T.Vector3(0,1,0),heading).add(truck.position);camera.position.lerp(offset,Math.min(1,dt*8));if(view){camera.position.copy(offset);camera.lookAt(new T.Vector3(0,3,-50).applyAxisAngle(new T.Vector3(0,1,0),heading).add(truck.position));}else camera.lookAt(truck.position.clone().add(new T.Vector3(0,1.7,-5).applyAxisAngle(new T.Vector3(0,1,0),heading)));hud.textContent='КАМАЗ • 18 т\n'+Math.round(speed*3.6)+' км/ч   |   '+gear+' / 10\n'+Math.round(rpm)+' об/мин\n'+(gas?'ГАЗ':'')+' '+(brake?'ТОРМОЗ':'')+' | '+(off?'Грунт':'Асфальт');renderer.render(scene,camera);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+const limits=[32,44,56,68,80,92,104,116,128,140,152,165,179,194,210,226,242,260]
+let speed=0,x=2.7,z=0,heading=0,yaw=0,steer=0,gear=1,shift=0,rpm=700,boost=0,pressure=0,roll=0,pitch=0,travel=0
+function step(dt,gas,brake,input,mass,mu,automatic){
+shift=Math.max(0,shift-dt)
+let km=speed*3.6,limit=limits[gear-1],raw=km*2600/limit
+if(automatic&&!shift){
+if(raw>2410&&gear<18){gear++;shift=.22}
+else if(gear>1&&km<limits[gear-2]*.84){gear--;shift=.16}}
+rpm=Math.max(gas?1150:700,Math.min(2600,raw))
+boost+=((gas&&!brake?1:0)-boost)*dt*3
+pressure+=((brake?1:0)-pressure)*dt*6
+let ratio=2600*.59*Math.PI/30*3.6/limit
+let torque=5700*Math.min(1,12600/rpm*0.99/5.7)*(.55+.45*boost)
+let drive=gas&&!brake&&!shift&&raw<2600?torque*ratio*.93/.59:0
+let drag=mass*.075+3*speed*speed+(!gas&&raw>800?ratio*450:0)
+let acc=(Math.min(drive,mass*mu*5.7)-drag-pressure*mass*6.4)/mass
+speed=Math.max(0,Math.min(250/3.6,speed+acc*dt))
+let grip=Math.sqrt(Math.max(.04,(mu*9.81)**2-acc**2))
+steer+=(input*.55/(1+.012*speed**2)-steer)*dt*5
+let desired=speed*Math.tan(steer)/4.3
+yaw+=(Math.sign(desired)*Math.min(Math.abs(desired),grip/Math.max(1,speed))-yaw)*dt*8
+heading=Math.max(-1.25,Math.min(1.25,heading+yaw*dt))
+x+=Math.sin(heading)*speed*dt
+let edge=6.9-1.47*Math.cos(heading)-3.5*Math.abs(Math.sin(heading))
+if(Math.abs(x)>edge){x=Math.sign(x)*edge;speed*=Math.cos(heading)*Math.exp(-dt*.65);heading=0;yaw=0}
+let distance=speed*Math.cos(heading)*dt
+travel+=distance;z-=distance
+roll+=(yaw*speed*.012*(mass/18000)-roll)*dt*4
+pitch+=((speed?acc:0)*.007-pitch)*dt*5
+}
+const $=id=>document.getElementById(id),panel=$('panel'),keys=new Set()
+const cities=[['Казань',49,55.8],['Москва',37.6,55.75],['Калининград',20.5,54.7],['Санкт-Петербург',30.3,59.9],['Мурманск',33,69],['Архангельск',40.5,64.5],['Нижний Новгород',44,56.3],['Самара',50,53.2],['Уфа',56,54.7],['Пермь',56,58],['Волгоград',44.5,48.7],['Ростов-на-Дону',39.7,47.2],['Сочи',39.7,43.6],['Астрахань',48,46.3],['Екатеринбург',60.6,56.8],['Челябинск',61,55],['Тюмень',65.5,57.2],['Омск',73,55],['Новосибирск',83,55],['Томск',85,56.5],['Красноярск',93,56],['Иркутск',104,52.3],['Улан-Удэ',107.6,51.8],['Чита',113.5,52],['Якутск',129.7,62],['Благовещенск',127.5,50.3],['Хабаровск',135,48.5],['Владивосток',132,43.1],['Магадан',151,59.6],['Петропавловск-Камчатский',158.6,53],['Анадырь',177.5,64.7],['Сургут',73.4,61.25]]
+for(let id of ['from','to'])cities.forEach(([name],i)=>$(id).add(new Option(name,i)))
+$('to').value=1
+let job=null,money=0,target=0,view=0,notice=''
+try{money=Number(localStorage.kamMoney)||0;for(let id of ['sens','auto','quality','weather'])if(localStorage['kam'+id])$(id).value=localStorage['kam'+id]}catch{}
+const rad=Math.PI/180
+const points=cities.map(([n,a,b])=>[6.666667*a-111,300*(2-Math.asinh(Math.tan(b*rad))*4/Math.PI)+62])
+let bg=''
+for(let i=4;i<=7;i++)for(let j=1;j<=3;j++)bg+='<img style="left:'+((i-4)*27.77778-10.27778)+'%;top:'+((j-2)*83.33333+17.22222)+'%;width:27.77778%;height:83.33333%" src="https://tile.openstreetmap.org/3/'+i+'/'+j+'.png" onerror="this.hidden=true">'
+function preview(){
+let a=+$('from').value,b=+$('to').value,c=$('cargo').selectedIndex
+let [,u,v]=cities[a],[,w,y]=cities[b]
+let km=Math.round(15000*Math.asin(Math.sqrt(Math.sin((v-y)*rad/2)**2+Math.cos(v*rad)*Math.cos(y*rad)*Math.sin((u-w)*rad/2)**2)))
+let pay=km*(38+12*c)
+$('take').disabled=!km
+$('info').textContent=km?km+' км по схеме　·　'+(km/100).toFixed(2)+' км за рулём　·　'+pay.toLocaleString('ru')+' ₽':'Выбери другой город'
+$('map').innerHTML=bg+'<svg viewBox="0 0 1080 360"><polyline points="'+points[a]+' '+points[b]+'" fill="none" stroke="#ffac38" stroke-width="5"/>'+points.map(([x,y],i)=>'<circle data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="'+([a,b].includes(i)?10:6)+'" fill="'+([a,b].includes(i)?'#ffac38':'white')+'" stroke="#123" stroke-width="3"><title>'+cities[i][0]+'</title></circle>').join('')+[a,b].map((i,k)=>'<text text-anchor="'+(points[i][0]>800?'end':'start')+'" x="'+points[i][0]+'" y="'+(points[i][1]+(k?24:-15))+'">'+cities[i][0]+'</text>').join('')+'</svg>'
+$('balance').textContent=notice+'　Баланс '+money.toLocaleString('ru')+' ₽'+(job?'　В пути до '+cities[job.b][0]:'')
+$('take').textContent=job?'Заменить рейс':'Взять заказ'
+$('free').textContent=job?'Отменить рейс':'Свободная езда'
+return {a,b,km,pay,mass:12000+[3000,8000,14000][c]}}
+$('map').onclick=e=>{if(e.target.dataset.i){$('to').value=e.target.dataset.i;preview()}}
+$('routes').onchange=preview
+$('jobs').onclick=()=>{$('settings').hidden=true;$('routes').hidden=false}
+$('prefs').onclick=()=>{$('settings').hidden=false;$('routes').hidden=true}
+function reset(){speed=heading=yaw=target=steer=pressure=boost=shift=roll=pitch=0;x=2.7;gear=1}
+function pause(){keys.clear();target=0;preview();if(!panel.open)panel.showModal()}
+$('menu').onclick=pause
+$('resume').onclick=()=>panel.close()
+$('take').onclick=()=>{job=preview();notice='';travel=0;reset();panel.close()}
+$('free').onclick=()=>{job=null;notice='';travel=0;reset();panel.close()}
+function settings(){
+renderer.setPixelRatio($('quality').selectedIndex?1:Math.min(devicePixelRatio,1.7))
+renderer.shadowMap.enabled=!$('quality').selectedIndex
+let wet=$('weather').selectedIndex
+grass.color.set([0x82934e,0x54684a,0xe6edf2][wet])
+asphalt.color.set([0x41444a,0x232b34,0x858d98][wet])
+scene.fog.color.set([0xbcd9ee,0x899eae,0xd4e1ea][wet]);scene.background.copy(scene.fog.color)
+try{for(let id of ['sens','auto','quality','weather'])localStorage['kam'+id]=$(id).value}catch{}}
+$('settings').onchange=settings
+function press(code){
+if(panel.open)return
+keys.add(code)
+if(code==='KeyD'||code==='KeyA'){$('auto').selectedIndex=1;gear=Math.min(18,Math.max(1,gear+(code==='KeyD'?1:-1)));shift=.22}
+if(code==='KeyM')$('auto').selectedIndex=1-$('auto').selectedIndex
+if(code==='KeyC')view=(view+1)%3
+if(code==='KeyR')reset()
+if(code==='Escape')pause()}
+window.onkeydown=e=>{if(!e.repeat&&!panel.open&&!e.ctrlKey&&!e.metaKey&&['KeyW','KeyS','KeyA','KeyD','KeyR','KeyM','KeyC','ArrowLeft','ArrowRight','Escape'].includes(e.code)){e.preventDefault();press(e.code)}}
+window.onkeyup=e=>keys.delete(e.code)
+window.onblur=()=>{keys.clear();target=0}
+window.onpointermove=e=>{if(!panel.open&&e.pointerType==='mouse'){let d=e.clientX/innerWidth*2-1;target=Math.sign(d)*Math.max(0,(Math.abs(d)-.035)/.965)**1.65*$('sens').value/100}}
+for(let [label,code] of Object.entries({'◀':'ArrowLeft','▶':'ArrowRight','−':'KeyA','+':'KeyD','Тормоз':'KeyS','Газ':'KeyW'})){
+let el=document.createElement('button');el.textContent=label;$('touch').append(el)
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);press(code)}
+el.onlostpointercapture=()=>keys.delete(code)}
+window.onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+sun.castShadow=true;scene.add(sun.target)
+Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:170})
+sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0003
+scene.fog.density=.0045
+const red=mat(0xff2914),gold=mat(0xffb335),dark=mat(0x263039)
+red.emissive.set(0xaa1203)
+box(truck,0,.79,3.54,2.7,.22,.15,dark)
+box(truck,0,1.05,3.54,.63,.17,.04,white)
+for(let s of [-1,1]){
+box(truck,s*1.25,2.85,-2.36,.06,.84,1.4,glass)
+box(truck,s*1.48,2.7,-3,.18,.55,.18,dark)
+box(truck,s*1.37,2.94,-3,.35,.055,.07,steel)
+box(truck,s*.96,1.07,3.56,.46,.17,.08,red)
+box(truck,s*1.15,.47,3.22,.55,.56,.07,rubber)
+box(truck,s*.88,3.65,-2.9,.26,.1,.18,gold)
+for(let i=0;i<8;i++)box(truck,s*1.27,2,-.8+i*.6,.08,1.5,.07,dark)
+for(let i=0;i<5;i++)box(truck,s*(.16+i*.23),2,3.52,.055,1.52,.08,dark)
+}
+for(let h of [1.32,2.8])box(truck,0,h,3.57,2.5,.07,.07,gold)
+truck.traverse(o=>{if(o.isMesh)o.castShadow=true})
+road.children.forEach(o=>o.receiveShadow=true)
+const hills=new T.InstancedMesh(new T.ConeGeometry(1,1,9),mat(0x536e66),100)
+let obj=new T.Object3D()
+for(let i=0;i<100;i++){obj.position.set((i%2?1:-1)*(150+60*Math.sin(i%48)),0,i*20-1000);obj.scale.set(85,65+44*Math.sin(i%48*4),100);obj.updateMatrix();hills.setMatrixAt(i,obj.matrix)}
+road.add(hills)
+let last=performance.now(),bank=0
+function frame(now){
+if(panel.open&&now-last<100){requestAnimationFrame(frame);return}
+let dt=Math.min(.1,(now-last)/1000);last=now
+if(!panel.open){
+bank+=dt
+let input=keys.has('ArrowRight')?1:keys.has('ArrowLeft')?-1:target
+while(bank>=1/120){
+step(1/120,keys.has('KeyW'),keys.has('KeyS'),input,job?.mass||18000,[.86,.52,.24][$('weather').selectedIndex],!$('auto').selectedIndex)
+bank-=1/120}
+if(job&&travel>=job.km*10){
+money+=job.pay;notice='Доставлено! +'+job.pay+' ₽'
+try{localStorage.kamMoney=money}catch{}
+$('from').value=job.b;$('to').value=job.a;job=null;reset();pause()}
+}
+road.position.z=Math.round(z/960)*960;ground.position.z=z
+sun.position.set(-40,65,z+25);sun.target.position.z=z
+truck.position.set(x,0,z);truck.rotation.set(pitch,-heading,roll,'YXZ');truck.visible=view!==1
+red.emissive.set(pressure>.1?0xff2411:0x871004)
+for(let w of wheels){w.pivot.rotation.y=w.front?-steer:0;w.tire.rotation.x=w.hub.rotation.x=-travel/.59}
+let dir=new T.Vector3(Math.sin(heading),0,-Math.cos(heading))
+camera.position.copy(truck.position).addScaledVector(dir,view===1?3.5:view===2?-17:-11)
+camera.position.y=view===1?2.96+pitch*3:view===2?9:5.25
+camera.lookAt(truck.position.clone().addScaledVector(dir,view===1?55:7).add(new T.Vector3(0,view===1?2:1.55,0)))
+$('hud').textContent=Math.round(speed*3.6)+' км/ч　'+($('auto').selectedIndex?'M':'A')+gear+' / 18\n'+Math.round(rpm)+' об/мин　'+(job?.mass||18000)/1000+' т\n'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Свободная езда　'+(travel/1000).toFixed(1)+' км')
+renderer.render(scene,camera);requestAnimationFrame(frame)}
+settings();pause();requestAnimationFrame(frame)
 </script><script>window.addEventListener('error',()=>{document.querySelector('#err').textContent='Ошибка загрузки 3D. Проверь интернет и поддержку WebGL.'});</script></html>
