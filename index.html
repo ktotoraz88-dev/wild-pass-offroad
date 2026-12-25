@@ -72,7 +72,7 @@ let longitudinal=Math.max(-mu*9.81*.96,Math.min(drive/mass,mu*5.7)-pressure*6.7)
 let acc=longitudinal-drag/mass
 speed=Math.max(0,Math.min(250/3.6,speed+acc*dt))
 let grip=Math.sqrt(Math.max(.04,(mu*9.81)**2-longitudinal**2))
-steer+=(input*.55/(1+.012*speed**2)-steer)*dt*5
+steer+=(Math.max(-1,Math.min(1,input))* .72/(1+.0025*speed**2)-steer)*dt*9
 let desired=speed*Math.tan(steer)/4.3
 let actual=Math.sign(desired)*Math.min(Math.abs(desired),grip/Math.max(1,speed))
 yaw+=(actual-yaw)*dt*(4+6*mu)
@@ -141,7 +141,7 @@ if(code==='Escape')pause()}
 window.onkeydown=e=>{if(!e.repeat&&!panel.open&&!e.ctrlKey&&!e.metaKey&&['KeyW','KeyS','KeyA','KeyD','KeyR','KeyM','KeyC','ArrowLeft','ArrowRight','Escape'].includes(e.code)){e.preventDefault();press(e.code)}}
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=()=>{keys.clear();target=0}
-window.onpointermove=e=>{if(!panel.open&&e.pointerType==='mouse'){let d=e.clientX/innerWidth*2-1;target=Math.sign(d)*Math.max(0,(Math.abs(d)-.035)/.965)**1.65*$('sens').value/100}}
+window.onpointermove=e=>{if(!panel.open&&e.pointerType==='mouse'){let d=e.clientX/innerWidth*2-1;target=Math.sign(d)*Math.max(0,(Math.abs(d)-.035)/.965)**1.05*$('sens').value/80}}
 for(let [label,code] of Object.entries({'◀':'ArrowLeft','▶':'ArrowRight','−':'KeyA','+':'KeyD','Тормоз':'KeyS','Газ':'KeyW'})){
 let el=document.createElement('button');el.textContent=label;$('touch').append(el)
 el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);press(code)}
@@ -331,7 +331,7 @@ async function loadWorld(spawn=false){
  }catch(e){$('err').textContent='Не удалось загрузить OpenStreetMap. Нажмите R для повторной попытки.'}finally{worldBusy=false}
 }
 const realButton=document.createElement('button');realButton.textContent='Татарстан — реальные улицы (3D, эксперимент)';$('free').after(realButton);
-realButton.onclick=()=>{if(renderer.domElement===canvas){alert('Для реальных улиц необходим WebGL.');return}job=null;reset();travel=0;let city=cities[+$('from').value];originLat=city[2];originLon=city[1];x=z=0;realWorld=true;worldReady=false;worldKey='';road.visible=forest.visible=false;panel.close();loadWorld(true)};
+realButton.onclick=()=>{if(renderer.domElement===canvas){alert('Для реальных улиц необходим WebGL.');return}job=null;reset();travel=0;let city=cities[+$('from').value];originLat=city[2];originLon=city[1];x=z=0;realWorld=true;worldReady=false;worldKey='';road.visible=forest.visible=false;if(panel.open)panel.close();loadWorld(true)};
 for(const id of ['take','free']){let old=$(id).onclick;$(id).onclick=()=>{realWorld=false;worldReady=false;worldGroup.visible=false;road.visible=forest.visible=true;old()}}
 
 let last=performance.now(),bank=0
@@ -363,5 +363,5 @@ $('hud').textContent=['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedI
 skyDome.position.copy(camera.position);forest.position.z=road.position.z
 sound();overlay(dt,now)
 renderer.render(scene,camera);requestAnimationFrame(frame)}
-settings();pause();requestAnimationFrame(frame)
+settings();$('from').value=0;preview();if(renderer.domElement!==canvas){realButton.click()}else{pause();$('err').textContent='Для запуска на реальных улицах Казани необходим WebGL.'}requestAnimationFrame(frame)
 </script><script>window.addEventListener('error',()=>{document.querySelector('#err').textContent='Ошибка загрузки 3D. Проверь интернет и поддержку WebGL.'});</script></html>
