@@ -420,9 +420,10 @@ for(let i=0;i<24;i++){let pz=i*80-960;box(lamps,8,4,pz,.14,8,.14,steel);box(lamp
 const headlights=[]
 for(let side of [-.8,.8]){
 let light=new T.SpotLight(0xffefd0,100,.0,Math.PI/7,.6,1.4);light.distance=170;light.position.set(side,1,0);scene.add(light);scene.add(light.target);headlights.push({light,side})}
+const carShadow=new T.MeshBasicMaterial({color:0x10131a,transparent:true,opacity:.38,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})
 // Shared low-poly vehicle geometry with sloped glass and shaped bodywork.
 function buildCar(parent,paint,variant=0){
-paint.side=T.DoubleSide;glass.side=T.DoubleSide
+paint.side=T.DoubleSide;paint.roughness=.28;paint.metalness=.28;glass.side=T.DoubleSide;glass.roughness=.17;glass.metalness=.22
 function skin(rows,material){
 let g=new T.BufferGeometry(),v=[],ind=[]
 for(let row of rows)for(let p of row)v.push(...p)
@@ -431,6 +432,7 @@ for(let j=0;j<rows.length-1;j++)for(let i=0;i<n-1;i++){let k=j*n+i;ind.push(k,k+
 g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ind);g.computeVertexNormals()
 let mesh=new T.Mesh(g,material);parent.add(mesh);return mesh
 }
+let shade=new T.Mesh(new T.CircleGeometry(1,24),carShadow);shade.rotation.x=-Math.PI/2;shade.scale.set(1.05,2.25,1);shade.position.y=.065;parent.add(shade)
 let profile=[[-2.15,.72,.39,.69],[-1.88,.88,.34,.82],[-.92,.91,.32,.94],[.85,.91,.32,.94],[1.75,.87,.36,.83],[2.12,.75,.41,.69]]
 skin(profile.map(([z,w,lo,hi])=>[[-w*.92,lo,z],[-w,hi-.12,z],[-w*.88,hi,z],[w*.88,hi,z],[w,hi-.12,z],[w*.92,lo,z]]),paint)
 for(let z0 of [-2.15,2.12])box(parent,0,.54,z0,1.48,.3,.06,paint)
@@ -530,6 +532,9 @@ for(let w of carWheels){w.pivot.rotation.y=w.front?-steer:0;w.tire.rotation.x=w.
 }
 
 // Continuous road sections follow the route as the vehicle moves.
+const signCanvas=document.createElement('canvas');signCanvas.width=signCanvas.height=128
+const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#bd352d';signCtx.beginPath();signCtx.arc(64,64,61,0,7);signCtx.fill();signCtx.fillStyle='#f6f2df';signCtx.beginPath();signCtx.arc(64,64,49,0,7);signCtx.fill();signCtx.fillStyle='#20262b';signCtx.textAlign='center';signCtx.font='bold 54px system-ui';signCtx.fillText('90',64,82)
+const signMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(signCanvas),transparent:true,side:T.DoubleSide})
 const track=new T.Group();scene.add(track)
 let trackCell=Infinity
 function updateTrack(){
@@ -573,6 +578,13 @@ for(let i=0;i<36;i++){let zz=begin+(i%18)*65,side=i<18?-1:1;obj.position.set(roa
 let reflectors=new T.InstancedMesh(new T.BoxGeometry(1,1,1),gold,50)
 for(let i=0;i<50;i++){let zz=begin+i*21.6,side=i%2?1:-1;obj.position.set(roadX(zz)+side*7.1,1,zz);obj.scale.set(.19,.2,.19);obj.updateMatrix();reflectors.setMatrixAt(i,obj.matrix)}
 track.add(trunks,crown,posts,lamps2,hills2,reflectors)
+let signs=new T.InstancedMesh(new T.PlaneGeometry(1,1),signMaterial,8)
+let signPosts=new T.InstancedMesh(new T.BoxGeometry(1,1,1),steel,8)
+for(let i=0;i<8;i++){
+let zz=begin+i*135+5,xx=roadX(zz)+8.7
+obj.position.set(xx,2.3,zz);obj.rotation.set(0,0,0);obj.scale.set(1.05,1.05,1);obj.updateMatrix();signs.setMatrixAt(i,obj.matrix)
+obj.position.set(xx,1.1,zz);obj.scale.set(.12,2.2,.12);obj.updateMatrix();signPosts.setMatrixAt(i,obj.matrix)}
+track.add(signs,signPosts)
 }
 let last=performance.now(),bank=0
 function frame(now){
