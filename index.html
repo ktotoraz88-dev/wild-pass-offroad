@@ -27,14 +27,19 @@ let eye=view===1?(isCar?1.18:2.96):4.5
 function proj(wx,wy,wz){let dx=wx-camX,dz=wz-camZ,depth=dx*Math.sin(ang)-dz*Math.cos(ang);if(depth<1)return null;return [w/2+(dx*Math.cos(ang)+dz*Math.sin(ang))*f/depth,hy+(eye-wy)*f/depth]}
 function poly(col,pts){if(pts.some(p=>!p))return;c.fillStyle=col;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fill()}
 function rp(z0,off,y=0){return proj(roadX(z0)+off*Math.sqrt(1+roadSlope(z0)**2),y,z0)}
+function roadPoly(col,za,zb,lo,hi,y=0){
+let pts=[[za,lo],[za,hi],[zb,hi],[zb,lo]].map(([zz,o])=>[roadX(zz)+o*Math.sqrt(1+roadSlope(zz)**2),y,zz])
+let depth=p=>(p[0]-camX)*Math.sin(ang)-(p[2]-camZ)*Math.cos(ang)
+let clipped=[]
+for(let i=0;i<pts.length;i++){let p=pts[i],q=pts[(i+1)%pts.length],dp=depth(p),dq=depth(q);if(dp>=1.01)clipped.push(p);if((dp>=1.01)!==(dq>=1.01)){let t=(1.01-dp)/(dq-dp);clipped.push(p.map((v,k)=>v+(q[k]-v)*t))}}
+if(clipped.length>=3)poly(col,clipped.map(p=>proj(...p)))
+}
 let base=Math.floor(z/6)*6+40
 for(let n=100;n>=0;n--){let za=base-n*6,zb=za-6
 if(za>camZ+15)continue
-let a=rp(za,-6),b=rp(za,6),d=rp(zb,-6),e=rp(zb,6)
-if(!a||!b||!d||!e)continue
-poly(season===2?'#d4dfe3':weather===1?'#333e49':'#484b50',[a,b,e,d])
-for(let off of [-5.8,5.65])poly('#e7e8df',[rp(za,off,.02),rp(za,off+.14,.02),rp(zb,off+.14,.02),rp(zb,off,.02)])
-if(n%3===0)poly('#f1ece0',[rp(za,-.08,.03),rp(za,.08,.03),rp(zb,.08,.03),rp(zb,-.08,.03)])
+roadPoly(season===2?'#d4dfe3':weather===1?'#333e49':'#484b50',za,zb,-6,6)
+for(let off of [-5.8,5.65])roadPoly('#e7e8df',za,zb,off,off+.14,.02)
+if(n%3===0)roadPoly('#f1ece0',za,zb,-.08,.08,.03)
 for(let side of [-1,1]){
 let root=rp(za,side*12),top=rp(za,side*12,6)
 if(!root||!top)continue
