@@ -23,8 +23,8 @@ if(!night){for(let i=0;i<18;i++){let xx=((i*173.7-z*.004)%1+1)%1*w,yy=hy*(.12+(i
 c.fillStyle=season===2?'#c4d2d7':season===1?'#83774c':'#70834f';c.fillRect(0,hy,w,h-hy)
 for(let j=0;j<3;j++){c.fillStyle=(season===2?['#b9cad7','#99aebf','#79949c']:['#9aaeb9','#748d91','#536e66'])[j];c.beginPath();c.moveTo(0,hy+3)
 for(let i=0;i<=100;i++){let u=i/100,p=u*24+j*5+z*.0005;c.lineTo(u*w,hy-h*(.095-j*.022+.024*Math.sin(p*2)+.012*Math.sin(p*5.4)))}c.lineTo(w,hy+3);c.fill()}
-let ang=heading+roadAngle(z),camBack=view===1?0:9,camX=roadX(z)+x*Math.cos(roadAngle(z))-Math.sin(ang)*camBack,camZ=z+x*Math.sin(roadAngle(z))+Math.cos(ang)*camBack
-let eye=view===1?(isCar?1.18:2.96):4.5
+let ang=heading+roadAngle(z),camBack=view===1?0:view===2?15:9,camX=roadX(z)+x*Math.cos(roadAngle(z))-Math.sin(ang)*camBack,camZ=z+x*Math.sin(roadAngle(z))+Math.cos(ang)*camBack
+let eye=view===1?1.25+pitch*.85:view===2?7:4.5
 function proj(wx,wy,wz){let dx=wx-camX,dz=wz-camZ,depth=dx*Math.sin(ang)-dz*Math.cos(ang);if(depth<1)return null;return [w/2+(dx*Math.cos(ang)+dz*Math.sin(ang))*f/depth,hy+(eye-wy)*f/depth]}
 function poly(col,pts){if(pts.some(p=>!p))return;c.fillStyle=col;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fill()}
 function rp(z0,off,y=0){return proj(roadX(z0)+off*Math.sqrt(1+roadSlope(z0)**2),y,z0)}
@@ -93,16 +93,16 @@ function step(dt,gas,brake,input,mass,mu,automatic){
 shift=Math.max(0,shift-dt)
 let km=speed*3.6,limit=limits[gear-1],raw=km*6000/limit
 if(automatic&&!shift){
-if(raw>5550&&gear<6){gear++;shift=.24}
+if(raw>5710&&gear<6){gear++;shift=.24}
 else if(gear>1&&km<limits[gear-2]*.83){gear--;shift=.18}}
 limit=limits[gear-1];raw=km*6000/limit
-let goal=clamp(Math.max(gas&&!brake?1100:850,raw),850,6000)
+let goal=clamp(Math.max(gas&&!brake?1600:850,raw),850,6000)
 rpm+=(goal-rpm)*(1-Math.exp(-dt*(shift?10:17)))
 boost+=((gas&&!brake?1:0)-boost)*(1-Math.exp(-dt*3))
 pressure+=((brake?1:0)-pressure)*(1-Math.exp(-dt*22))
 let radius=isCar?.32:.59,ratio=6000*radius*Math.PI/30*3.6/limit
-let torque=torqueMax*Math.min(1,11500/rpm*.5)*(.55+.45*boost)
-let drive=gas&&!brake&&!shift&&raw<6000?torque*ratio*.93/radius/mass:0
+let torque=torqueMax*Math.min(1,.54+rpm/7600,5350/rpm)*(.52+.48*boost)
+let drive=gas&&!brake&&!shift&&raw<6000?torque*ratio*.88/radius/(mass*1.08):0
 let maxGrip=mu*9.81*(mu<.3?[1,.8,1.55]:mu<.7?[1.1,1.02,1.14]:[1.18,1.32,1.07])[kit[1]]
 let drivenShare=driveMode===0?.68:driveMode===1?.92:.8
 let available=maxGrip*drivenShare
@@ -111,7 +111,7 @@ let traction=Math.min(drive,available)*(1-wheelSpin*(diffLock?.12:.35))
 engineBrake=(!gas&&raw>900?ratio*(isCar?35:450)/mass:0)
 let ax=traction-pressure*Math.min([9.1,10.6,12][kit[2]],maxGrip*.99)
 ax=clamp(ax,-maxGrip*.96,maxGrip*.96)
-let resistance=.075+(isCar?.00009:.00019)*speed*speed+engineBrake
+let resistance=.135+.405/weight*speed*speed+engineBrake
 let acc=ax-resistance
 speed=clamp(speed+acc*dt,0,250/3.6)
 let lateralGrip=Math.sqrt(Math.max(.02,maxGrip**2-ax**2))
@@ -166,7 +166,7 @@ $('map').onclick=e=>{if(e.target.dataset.i){$('to').value=e.target.dataset.i;pre
 $('routes').onchange=preview
 $('jobs').onclick=()=>{$('settings').hidden=true;$('routes').hidden=false}
 $('prefs').onclick=()=>{$('settings').hidden=false;$('routes').hidden=true}
-function reset(){speed=heading=slip=yaw=target=steer=pressure=boost=shift=roll=pitch=wheelSpin=0;rpm=700;x=2.7;gear=1}
+function reset(){speed=heading=slip=yaw=target=steer=pressure=boost=shift=roll=pitch=wheelSpin=0;rpm=850;x=2.7;gear=1}
 panel.oncancel=e=>{if(removed>=0)e.preventDefault()};function pause(){keys.clear();target=0;preview();page('homePage');if(!panel.open)panel.showModal()}
 $('menu').onclick=pause
 $('resume').onclick=()=>panel.close()
@@ -504,6 +504,7 @@ c.save();c.translate(w*.33,cy);c.rotate(steer*9);c.shadowColor='#0009';c.shadowB
 for(let a of [0,Math.PI,Math.PI*.5]){c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*r*.94,Math.sin(a)*r*.94);c.stroke()}
 c.fillStyle='#161c22';c.beginPath();c.ellipse(0,0,r*.37,r*.22,0,0,7);c.fill();c.fillStyle='#abb7bd';c.font='bold '+r*.12+'px system-ui';c.fillText(selectedTruck===5?'ВОЛГА':selectedTruck===4?'ЛАДА':'LADA',0,4);c.restore()
 c.fillStyle='#171e24';c.fillRect(w*.68,h*.1,w*.2,h*.075);c.fillStyle=night?'#263645':'#78909b';c.fillRect(w*.687,h*.108,w*.186,h*.058);c.fillStyle=night?'#18231c':'#61774b';c.fillRect(w*.687,h*.145,w*.186,h*.02);c.fillStyle='#45494b';c.beginPath();c.moveTo(w*.75,h*.166);c.lineTo(w*.78,h*.113);c.lineTo(w*.805,h*.113);c.lineTo(w*.83,h*.166);c.fill()
+if(!realWorld)for(let t of traffic){if(t.offset>=-3||t.offset<-95)continue;let q=w*.062/(-t.offset),xx=w*.79+(x-t.lane)*q,yy=h*.133+q*1.35;if(xx<w*.70||xx>w*.858||yy>h*.162)continue;c.fillStyle=t.color;c.fillRect(xx-q,yy-q,2*q,q);c.fillStyle='#fff9ce';c.fillRect(xx-q,yy-.4*q,.4*q,.2*q);c.fillRect(xx+.6*q,yy-.4*q,.4*q,.2*q)}
 if(wipers&&$('weather').selectedIndex){c.strokeStyle='#12191e';c.lineWidth=4;let swing=.25+.9*(.5+.5*Math.sin(now*.004));for(let start of [.18,.57]){c.beginPath();c.moveTo(w*start,h*.65);c.lineTo(w*start+w*.33*Math.cos(-swing),h*.65-h*.48*Math.sin(swing));c.stroke()}}
 if(collisionFlash>0){c.fillStyle='#df372a'+Math.round(Math.min(.35,collisionFlash)*255).toString(16).padStart(2,'0');c.fillRect(0,0,w,h)}
 }
@@ -515,8 +516,7 @@ for(let car of traffic){
 car.group.visible=!realWorld
 if(realWorld)continue
 car.offset+=(car.lane<0?-speed-car.velocity:car.velocity-speed)*live
-if(car.offset>1050)car.offset=-180
-if(car.offset<-180)car.offset=650+Math.random()*180
+let loop=car.lane>0?812:756;if(car.offset>loop-145)car.offset-=loop;if(car.offset<-145)car.offset+=loop
 car.group.visible=Math.abs(car.offset)<240
 let cz=z-car.offset,ca=roadAngle(cz);car.group.position.set(roadX(cz)+car.lane*Math.cos(ca),0,cz+car.lane*Math.sin(ca));car.group.rotation.y=-(ca+(car.lane<0?Math.PI:0))
 if(Math.abs(car.offset)<(isCar?3.9:5.8)&&Math.abs(x-car.lane)<(isCar?1.8:2.1)&&live>0){if(car.lane>0&&car.offset>0){speed=Math.min(speed,car.velocity*.92);car.offset=4.05}else speed*=Math.exp(-live*12);collisionFlash=.4}
@@ -665,37 +665,122 @@ while(playerCar.children.length){let o=playerCar.children[0];playerCar.remove(o)
 carWheels=buildCar(playerCar,carBody,selectedTruck)
 }
 const parts=[
-['Двигатель',['1.6 MPI','2.0 GT','2.5 Turbo']],
+['Двигатель',['1.6 MPI','2.0 MPI','2.5 Turbo']],
 ['Шины',['Дорожные','Спорт','Зимние']],
 ['Тормоза',['Стандарт','Вентилируемые','Керамика']],
 ['Коробка',['6 · стандарт','6 · короткая','6 · длинная']],
 ['Подвеска',['Комфорт','Спорт','Трек']],
 ['Выпуск',['Заводской','Прямоточный','Коллектор 4-2-1']]]
-let builds=garageVehicles.map((v,i)=>[i===3?2:1,0,1,0,1,0,i])
+let builds=garageVehicles.map((v,i)=>[1,0,1,0,1,0,i])
 try{let b=JSON.parse(localStorage.btGarage);if(b?.length===6)builds=b}catch{}
 const colors=['#92b7c8','#f09d35','#cc4545','#e7e9ef','#608c79','#858197']
 let removed=-1;let kit,weight,power,torqueMax,activePart=0
 function tune(){
 kit=builds[selectedTruck]
 weight=[1040,1150,1170,1290,1080,1450][selectedTruck]+[0,38,86][kit[0]]-kit[5]*4
-torqueMax=[156,248,405][kit[0]]*(1+kit[5]*.025)
-power=Math.round(torqueMax*5750/7023)
+torqueMax=[143,188,295][kit[0]]*(1+kit[5]*.025)
+power=Math.round(torqueMax*5350/7023)
 limits.splice(0,6,...[55,92,132,174,218,260].map(v=>v*[1,.87,1.12][kit[3]]))
 carBody.color.setHex(parseInt(colors[kit[6]].slice(1),16))
 try{localStorage.btGarage=JSON.stringify(builds)}catch{}
 }
+let orbit=.91,tilt=.32,zoom=1,hood=false,releaseBay=()=>{}
+function showroom(){
+releaseBay()
+const cv=$('studio'),c=cv.getContext('2d'),room=new T.Scene(),eye=new T.PerspectiveCamera(36,1,.05,60),body=new T.Group()
+room.add(body)
+const paint=mat(parseInt(colors[kit[6]].slice(1),16)),black=mat(0x10151c),mint=mat(0x69edc5),chrome=mat(0xbcc9d7),wall=mat(0x172132),lamp=mat(0xf1fffa)
+let tires=buildCar(body,paint,selectedTruck)
+let bonnet=new T.Group();body.add(bonnet);bonnet.position.set(0,.962,-.92)
+box(bonnet,0,-.055,-.57,1.42,.054,1.14,paint).rotation.x=-.13
+let motor=new T.Group();body.add(motor)
+box(motor,0,.96,-1.47,.76,.19,.64,black)
+for(let i=-1;i<=1;i++)box(motor,i*.19,1.065,-1.47,.11,.04,.48,kit[0]===2?red:chrome)
+for(let a of [-1,1]){
+box(body,a*.84,.38,0,.11,.095,2.1,black)
+box(body,a*.913,.703,-.03,.014,.014,2.07,chrome)
+box(body,a*.89,.64,.04,.018,.5,.018,black)
+box(body,a*.57,.668,-2.202,.43,.115,.03,lamp)
+box(body,a*.56,.665,2.2,.46,.115,.04,red)
+}
+for(let j=0;j<5;j++)box(body,0,.44+j*.05,-2.2,.67,.023,.04,black)
+box(body,0,.41,-2.23,.43,.1,.02,chrome)
+for(let w of tires){
+let a=Math.sign(w.pivot.position.x)
+w.pivot.visible=removed!==1
+for(let i=0;i<8;i++){let t=i*Math.PI/4;box(w.pivot,a*.116,.11*Math.cos(t),.11*Math.sin(t),.023,.15,.035,chrome).rotation.x=t}
+if(removed!==2)box(w.pivot,a*.113,0,.13,.025,.17,.055,[steel,gold,red][kit[2]])
+}
+for(let i=-6;i<=6;i++){
+box(room,i,-.026,0,.987,.04,13,mat(i%2?0x303c4c:0x344151))
+box(room,0,-.004,i,13,.008,.015,black)
+}
+for(let side of [-1,1]){
+box(room,side*1.35,.008,0,.032,.01,5.6,mint)
+for(let i=-5;i<=5;i++){
+box(room,i,2,side*5.8,.99,4,.1,wall)
+box(room,side*5.8,2,i,.1,4,.99,wall)
+box(room,i,1.32,side*5.7,1,.043,.05,mint)
+box(room,side*5.7,1.32,i,.05,.043,1,mint)
+}
+for(let i of [-4,0,4]){
+box(room,i,2.3,side*5.6,.083,3.2,.08,lamp)
+box(room,side*5.6,2.3,i,.08,3.2,.083,lamp)}
+box(room,side*3.1,.52,3.9,1.8,1,.73,black)
+for(let j=0;j<5;j++)box(room,side*3.1,.19+j*.17,3.52,1.6,.03,.04,chrome)
+box(room,side*3.1,1.06,3.9,1.94,.07,.8,mint)
+}
+let drag=null,raf
+function draw(){
+let W=cv.width=Math.round(cv.clientWidth*Math.min(devicePixelRatio,1.6)),H=cv.height=Math.round(cv.clientHeight*Math.min(devicePixelRatio,1.6));if(!W||!H)return
+let r=Math.max(6,8.35/(W/H))/zoom
+eye.aspect=W/H;eye.updateProjectionMatrix();eye.position.set(Math.sin(orbit)*r*Math.cos(tilt),.74+r*Math.sin(tilt),-Math.cos(orbit)*r*Math.cos(tilt));eye.lookAt(0,.74,0);eye.updateMatrixWorld()
+bonnet.rotation.x=hood?1.12:0;motor.visible=hood&&removed!==0
+room.updateMatrixWorld(true)
+let bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101722');bg.addColorStop(1,'#425166');c.fillStyle=bg;c.fillRect(0,0,W,H)
+let faces=[],light=new T.Vector3(-.35,.86,-.4).normalize()
+room.traverseVisible(o=>{
+if(!o.isMesh||o.material===carShadow)return;if(o.parent===room&&o.position.y>.1&&o.position.dot(eye.position)>14)return
+let g=o.geometry,idx=g.index,p=g.attributes.position,A=[]
+for(let i=0;i<p.count;i++)A.push(new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld))
+for(let i=0;i<(idx?idx.count:p.count);i+=3){
+let v=[0,1,2].map(j=>A[idx?idx.getX(i+j):i+j]),normal=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).normalize()
+let k=.48+.58*Math.abs(normal.dot(light)),m=o.material
+if(m===lamp||m===mint||m===red)k=1.15
+let col=m.color.clone().multiplyScalar(k),points=v.map(a=>a.clone().applyMatrix4(eye.matrixWorldInverse))
+if(points.some(a=>a.z>-.08))continue
+let d=points.reduce((s,a)=>s-a.z,0)/3
+faces.push([o.parent===room?0:1,d,points.map(a=>{a.applyMatrix4(eye.projectionMatrix);return [(a.x+1)*W/2,(1-a.y)*H/2]}),'#'+col.getHexString(),m])
+}})
+faces.sort((a,b)=>a[0]-b[0]||b[1]-a[1])
+let shadow=false
+for(let [layer,d,pts,color,m] of faces){
+if(layer&&!shadow){shadow=true;c.save();c.translate(W/2,H*.71);c.scale(1,.21);let g=c.createRadialGradient(0,0,0,0,0,W*.42);g.addColorStop(0,'#000e');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(-W,-W,W*2,W*2);c.restore()}
+c.beginPath();for(let p of pts)c.lineTo(...p);c.closePath()
+if(m===paint||m===glass){let g=c.createLinearGradient(0,H*.25,0,H*.74);g.addColorStop(0,m===glass?'#9eb8cc':color);g.addColorStop(.4,color);g.addColorStop(.48,m===glass?'#233346':color);g.addColorStop(.51,m===glass?'#233346':'#e0e9ee');g.addColorStop(.56,color);g.addColorStop(1,'#141b25');color=g}
+c.fillStyle=c.strokeStyle=color;c.lineWidth=.85;c.fill();c.stroke()
+}
+}
+function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(!drag)return;orbit+=(e.clientX-drag[0])*.012;tilt=clamp(tilt+(e.clientY-drag[1])*.007,.09,1.25);drag=[e.clientX,e.clientY];refresh()}
+cv.onlostpointercapture=()=>drag=null
+cv.onwheel=e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.74,1.36);refresh()}
+$('hoodBtn').onclick=e=>{hood=!hood;e.target.textContent=hood?'Закрыть капот':'Открыть капот';refresh()}
+$('turnBtn').onclick=()=>{orbit+=Math.PI/2;refresh()}
+let observer=new ResizeObserver(refresh);observer.observe(cv);refresh()
+releaseBay=()=>{observer.disconnect();cancelAnimationFrame(raf)}
+}
 function workshop(){
 tune()
 for(let id of ["resume","driveNow","town","jobs"])if($(id))$(id).disabled=removed>=0;let name=garageVehicles[selectedTruck][0],classic=selectedTruck>3,hatch=selectedTruck===0
-let roof=classic?'215 85 L415 85 L485 164':hatch?'137 86 Q290 66 395 90 L505 164':'209 103 Q309 52 413 93 L510 164'
-let wheel=(x)=>'<g transform="translate('+x+' 231)"><circle r="62" fill="#06090d"/><circle r="51" fill="#1b2129" stroke="#424955" stroke-width="3"/><circle r="39" fill="#12171e" stroke="#b3bcc5" stroke-width="4"/><circle r="29" fill="#697682"/><rect x="17" y="-16" width="13" height="32" rx="5" fill="'+['#222','#e84','#e43'][kit[2]]+'"/>'+Array.from({length:10},(_,i)=>'<path d="M-5 0L-3 -38H4L6 0" fill="url(#chrome)" transform="rotate('+36*i+')"/>').join('')+'<circle r="11" fill="#303744" stroke="#aaa"/></g>'
-$('homePage').innerHTML='<div class="bay">'+(removed>=0?'<p>Снято · '+parts[removed][0]+'. Установи деталь для выезда.</p>':'')+'<small>МАСТЕРСКАЯ　 /　 0'+(selectedTruck+1)+'</small><h3>'+name+'</h3><div class="work"><div class="rack">'+parts.map(([p,opts],i)=>'<button data-part="'+i+'" class="'+(activePart===i?'on':'')+'">'+p+'<br><small>'+opts[kit[i]]+'</small></button>').join('')+'</div><div><svg viewBox="0 0 720 340" style="position:static;height:auto;color:'+colors[kit[6]]+'"><defs><linearGradient id="chrome"><stop stop-color="#f8ffff"/><stop offset=".6" stop-color="#74808a"/><stop offset="1" stop-color="#ddd"/></linearGradient><linearGradient id="paint" x2="0" y2="1"><stop stop-color="white"/><stop offset=".06" stop-color="currentColor"/><stop offset=".46" stop-color="currentColor"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset=".54" stop-color="currentColor"/><stop offset="1" stop-color="#101720"/></linearGradient><linearGradient id="windows" x2=".4" y2="1"><stop stop-color="#98b9c9"/><stop offset="1" stop-color="#111924"/></linearGradient></defs><ellipse cx="360" cy="286" rx="335" ry="25" fill="#0009"/><path d="M35 241 L35 164 L115 150 L'+roof+' L633 178 Q682 185 678 246 L638 257 H61Z" fill="url(#paint)" stroke="currentColor" stroke-width="3"/><path d="M136 154 L'+roof+' L139 164Z" fill="url(#windows)" stroke="#141a20" stroke-width="6"/><path d="M303 85L295 163" stroke="#151b23" stroke-width="16"/><path d="M298 165V245H461L475 167M203 176H237M372 176H408" stroke="#10172099" fill="none" stroke-width="3"/><path d="M42 228H660" stroke="#101926" stroke-width="8"/><path d="M36 181H94" stroke="#fa3534" stroke-width="18"/><path d="M616 192L673 198" stroke="#fff9cd" stroke-width="15"/>'+(removed===1?'':wheel(158)+wheel(555))+(activePart===0&&removed!==0?'<path d="M510 163L631 72" stroke="currentColor" stroke-width="10"/><rect x="529" y="130" width="88" height="41" rx="8" fill="#222b33" stroke="#afb7bd"/><path d="M543 135V163M560 135V163M577 135V163M594 135V163" stroke="#8796a3" stroke-width="9"/>':'')+'</svg><center>'+colors.map((v,i)=>'<button aria-label="Цвет '+(i+1)+'" data-paint="'+i+'" style="background:'+v+';border-radius:50%;margin:4px;border:2px solid '+(kit[6]===i?'white':'transparent')+'"></button>').join('')+'</center></div><div class="rack"><small>'+parts[activePart][0].toUpperCase()+'</small>'+parts[activePart][1].map((p,i)=>'<button data-fit="'+i+'" class="'+(kit[activePart]===i?'on':'')+'">'+p+(kit[activePart]===i?' ✓':'')+'</button>').join('')+'<button id="removePart">'+(removed<0?'Снять деталь':'Вернуть · '+parts[removed][0])+'</button><button id="stock">Заводская сборка</button></div></div><nav><strong>'+power+' л.с.　 '+Math.round(torqueMax)+' Н·м　 '+weight+' кг</strong><button id="swap">Сменить машину</button><button class="go" id="driveNow">На трассу →</button><button id="town">Казань · тест</button></nav></div>'
-$('driveNow').disabled=$('town').disabled=removed>=0;$('homePage').onclick=e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
+$('homePage').innerHTML='<div class="bay">'+(removed>=0?'<p>Снято · '+parts[removed][0]+'. Установи деталь для выезда.</p>':'')+'<small>3D ГАРАЖ　 /　 0'+(selectedTruck+1)+'</small><h3>'+name+'</h3><div class="work"><div class="rack">'+parts.map(([p,opts],i)=>'<button data-part="'+i+'" class="'+(activePart===i?'on':'')+'">'+p+'<br><small>'+opts[kit[i]]+'</small></button>').join('')+'</div><div><canvas id="studio" style="width:100%;aspect-ratio:1.55;touch-action:none;cursor:grab;border-radius:16px"></canvas><center><button id="hoodBtn">'+(hood?'Закрыть капот':'Открыть капот')+'</button> <button id="turnBtn">Повернуть ↻</button></center><center>'+colors.map((v,i)=>'<button aria-label="Цвет '+(i+1)+'" data-paint="'+i+'" style="background:'+v+';border-radius:50%;margin:4px;border:2px solid '+(kit[6]===i?'white':'transparent')+'"></button>').join('')+'</center></div><div class="rack"><small>'+parts[activePart][0].toUpperCase()+'</small>'+parts[activePart][1].map((p,i)=>'<button data-fit="'+i+'" class="'+(kit[activePart]===i?'on':'')+'">'+p+(kit[activePart]===i?' ✓':'')+'</button>').join('')+'<button id="removePart">'+(removed<0?'Снять деталь':'Вернуть · '+parts[removed][0])+'</button><button id="stock">Заводская сборка</button></div></div><nav><strong>'+power+' л.с.　 '+Math.round(torqueMax)+' Н·м　 '+weight+' кг</strong><button id="swap">Сменить машину</button><button class="go" id="driveNow">На трассу →</button><button id="town">Казань · тест</button></nav></div>'
+showroom();$('driveNow').disabled=$('town').disabled=removed>=0;$('homePage').onclick=e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
 if(b.id==='removePart'){removed=removed<0?activePart:-1;reset();return workshop()}
 if(b.id==='swap')return $('garageTab').click()
 if(removed>=0&&["driveNow","town"].includes(b.id))return;if(b.id==='driveNow')return $('free').click()
 if(b.id==='town')return realButton.click()
-if(d.part!=null){if(removed<0)activePart=+d.part}
+if(d.part!=null){if(removed<0){activePart=+d.part;hood=activePart===0}}
 else{if(d.fit!=null||b.id==="stock")removed=-1;if(d.fit!=null)kit[activePart]=+d.fit;if(d.paint!=null)kit[6]=+d.paint;if(b.id==='stock')builds[selectedTruck]=[0,0,0,0,0,0,selectedTruck];reset()}
 workshop()}
 }
