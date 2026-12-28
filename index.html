@@ -35,7 +35,9 @@ strip('#fff',-.08,.08,d,d+4)
 for(let s of [-1,1]){
 let q=f/d,a=center+(s*10-x)*q,b=y+4*q
 rect('#584433',a-.2*q,b-3*q,.4*q,3*q)
-for(let n=0;n<4;n++){let r=(2.6-n*.36)*q,t=b-(1+n*1.35)*q;c.fillStyle=mode===2?'#b7c8cd':['#183932','#214637','#275343','#346051'][n];c.beginPath();c.moveTo(a-r,t);c.lineTo(a,t-4*q);c.lineTo(a+r,t);c.fill()}
+rect('#e0e0d3',a-.18*q,b-7*q,.36*q,7*q)
+for(let n=0;n<19;n++){let aa=n*2.399,rr=Math.sqrt(n/19)*2.1*q,xx=a+Math.cos(aa)*rr,yy=b-6.1*q+Math.sin(aa)*rr*1.6;c.fillStyle=season===2?['#c4d4d9','#dce5e7','#a1b9be'][n%3]:season===1?['#a15e2b','#bf8738','#c9a14e'][n%3]:['#487943','#65994d','#365f3e'][n%3];c.beginPath();c.ellipse(xx,yy,(.75+.15*Math.sin(n))*q,1.35*q,Math.sin(n)*.3,0,7);c.fill()}
+for(let n=0;n<4;n++)rect('#29362d',a-.18*q,b-(n*1.4+.7)*q,.24*q,.13*q)
 rect('#e2e7e8',center+(s*6.6-x)*q,b-q,.17*q,q)}}
 if(!realWorld){for(let car of traffic){let d=car.offset;if(d<5||d>500)continue;let q=f/d,a=center+(car.lane-x)*q,b=y+4*q;c.fillStyle=car.lane<0?'#687c87':'#9eacb4';c.fillRect(a-.95*q,b-1.6*q,1.9*q,1.6*q);c.fillStyle='#192e3e';c.fillRect(a-.75*q,b-1.45*q,1.5*q,.65*q);c.fillStyle=car.lane<0?'#fff5b9':'#ff553b';c.fillRect(a-.8*q,b-.45*q,.3*q,.13*q);c.fillRect(a+.5*q,b-.45*q,.3*q,.13*q)}}
 if(view===1)return
@@ -344,7 +346,7 @@ const seasonColors=[0x3c7136,0xb8732a,0xc3d3d9]
 function atmosphere(){
 season=$('season').selectedIndex;night=!!$('daylight').selectedIndex;wipers=!$('wiper').selectedIndex
 settings()
-forestMat.color.setHex(seasonColors[season])
+forestMat.color.setHex(seasonColors[season]);leafMat.color.setHex(seasonColors[season])
 grass.color.setHex(season===2?0xe2e8eb:season===1?0x9b794b:0x708849)
 if(season===2){asphalt.color.setHex(0xb7c5ce)}
 if(night){scene.background.setHex(0x101a2b);scene.fog.color.setHex(0x101a2b);scene.fog.density=.013;sun.intensity=.08;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.28});skyDome.visible=false}
@@ -365,6 +367,10 @@ for(let sx of [-.65,.65]){box(group,sx,.8,-2.14,.32,.16,.04,white);box(group,sx,
 traffic.push({group,offset:i*140+100,lane:i%3===0?2.8:-2.8,velocity:i%3===0?-14:18})
 }
 const birches=new T.Group();scene.add(birches)
+const leafMat=mat(0x57834a),leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),leafMat,480);birches.add(leaves)
+for(let i=0;i<160;i++){let side=i%2?1:-1,pz=Math.floor(i/2)*24-960;for(let j=0;j<3;j++){obj.position.set(side*(11+.8*Math.sin(i+j)),6+j*.8,pz+Math.cos(j*2)*1.3);obj.scale.set(1.7+j*.2,2.4,1.8);obj.updateMatrix();leaves.setMatrixAt(i*3+j,obj.matrix)}}
+road.children.forEach(o=>{if(o.geometry?.type==='ConeGeometry')o.visible=false})
+
 for(let i=0;i<160;i++){let side=i%2?1:-1,pz=Math.floor(i/2)*24-960;box(birches,side*11,3.2,pz,.32,6.4,.32,white);for(let n=0;n<3;n++)box(birches,side*11,1+n*1.6,pz+.18,.36,.15,.035,rubber)}
 function cockpitDraw(now,dt){
 let w=innerWidth,h=innerHeight,scale=Math.min(devicePixelRatio,1.5)
@@ -400,7 +406,7 @@ if(collisionFlash>0){c.fillStyle='#df372a'+Math.round(Math.min(.35,collisionFlas
 function roadLife(now,dt){
 let live=panel.open?0:dt
 lamps.visible=night&&!realWorld;lamps.position.z=road.position.z
-birches.visible=!realWorld;birches.position.z=road.position.z
+birches.visible=!realWorld;birches.position.z=road.position.z;forest.visible=false
 for(let {light,side} of headlights){light.visible=night;light.position.set(x+Math.cos(heading)*side,1.1,z-Math.sin(heading)*side);light.target.position.set(x+Math.sin(heading)*80,0,z-Math.cos(heading)*80)}
 for(let car of traffic){
 car.group.visible=!realWorld
@@ -439,7 +445,7 @@ if(!panel.open&&(!realWorld||worldReady)){
 bank+=dt
 let input=keys.has('ArrowRight')?1:keys.has('ArrowLeft')?-1:target
 while(bank>=1/120){
-step(1/120,keys.has('KeyW'),keys.has('KeyS'),input,job?.mass||(isCar?1600:18000),[.86,.57,.23][$('weather').selectedIndex],!$('auto').selectedIndex)
+step(1/120,keys.has('KeyW'),keys.has('KeyS'),input,job?.mass||(isCar?1600:18000),(season===2?.23:[.86,.57,.23][$('weather').selectedIndex]),!$('auto').selectedIndex)
 bank-=1/120}
 if(job&&travel>=job.km*10){
 money+=job.pay;notice='Доставлено! +'+job.pay+' ₽'
@@ -455,14 +461,14 @@ let dir=new T.Vector3(Math.sin(heading),0,-Math.cos(heading))
 camera.position.copy(truck.position).addScaledVector(dir,view===1?(isCar?.6:3.5):view===2?-17:-11)
 camera.position.y=view===1?(isCar?1.18:2.96)+pitch*3:view===2?9:5.25
 camera.lookAt(truck.position.clone().addScaledVector(dir,view===1?55:7).add(new T.Vector3(0,view===1?(isCar?1.18:2):1.55,0)))
-$('hud').textContent=['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedIndex]+'   /   '+(job?.mass||18000)/1000+' т　'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Пробег　'+(travel/1000).toFixed(1)+' км')
+$('hud').textContent=['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedIndex]+'   /   '+(job?.mass||(isCar?1600:18000))/1000+' т　'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Пробег　'+(travel/1000).toFixed(1)+' км')
 skyDome.position.copy(camera.position);forest.position.z=road.position.z
 roadLife(now,dt);carFrame();sound();overlay(dt,now);cockpitDraw(now,dt)
 renderer.render(scene,camera);requestAnimationFrame(frame)}
 
 const garageVehicles=[['КамАЗ 6520','Самосвал 6×4',0xc95b19],['КамАЗ 65115','Самосвал 6×4',0x416fa0],['КамАЗ 5490','Тягач · стилизованная модель',0xb9c3c9],['ВАЗ-2114','Легковой · стилизованная модель',0x697f92],['Granta','Легковой · стилизованная модель',0x393e47],['ГАЗ-3102','Седан · стилизованная модель',0xc6c7b9]];
 let selectedTruck=3;try{if(localStorage.birchVehicle!==undefined)selectedTruck=Math.max(0,Math.min(5,Number(localStorage.birchVehicle)||3))}catch{}
-function garageDraw(){ $('garageGrid').innerHTML='';garageVehicles.forEach(([name,desc,color],i)=>{let b=document.createElement('button');b.className='vehicle'+(i===selectedTruck?' active':'');let hex='#'+color.toString(16).padStart(6,'0');b.innerHTML='<svg viewBox="0 0 220 100"><ellipse cx="110" cy="85" rx="98" ry="9" fill="#0005"/><path d="M12 67V37L27 17H78V70H210V80H12Z" fill="'+hex+'"/><path d="M30 23H69V44H21Z" fill="#243b4d"/><path d="M84 25H205L192 67H91Z" fill="#7e8d99"/><path d="M92 34H195M96 45H192M100 56H189" stroke="#b6c1ca" stroke-width="3"/>'+[39,158,190].map(x=>'<circle cx="'+x+'" cy="77" r="15" fill="#10151b"/><circle cx="'+x+'" cy="77" r="7" fill="#9ba9b2"/>').join('')+'</svg><strong>'+name+'</strong><p>'+desc+'</p><small>'+(i===selectedTruck?'ВЫБРАН':'ВЫБРАТЬ')+'</small>';b.onclick=()=>{selectedTruck=i;try{localStorage.birchVehicle=i}catch{}garageDraw()};$('garageGrid').append(b)});isCar=selectedTruck>=3;carBody.color.setHex(garageVehicles[selectedTruck][2]);orange.color.setHex(garageVehicles[selectedTruck][2]);view=isCar?1:0;$('currentTruck').textContent='Текущая машина: '+garageVehicles[selectedTruck][0]}
+function garageDraw(){ $('garageGrid').innerHTML='';garageVehicles.forEach(([name,desc,color],i)=>{let b=document.createElement('button');b.className='vehicle'+(i===selectedTruck?' active':'');let hex='#'+color.toString(16).padStart(6,'0');b.innerHTML='<svg viewBox="0 0 220 100"><ellipse cx="110" cy="85" rx="98" ry="9" fill="#0005"/><path d="M12 67V37L27 17H78V70H210V80H12Z" fill="'+hex+'"/><path d="M30 23H69V44H21Z" fill="#243b4d"/><path d="M84 25H205L192 67H91Z" fill="#7e8d99"/><path d="M92 34H195M96 45H192M100 56H189" stroke="#b6c1ca" stroke-width="3"/>'+[39,158,190].map(x=>'<circle cx="'+x+'" cy="77" r="15" fill="#10151b"/><circle cx="'+x+'" cy="77" r="7" fill="#9ba9b2"/>').join('')+'</svg><strong>'+name+'</strong><p>'+desc+'</p><small>'+(i===selectedTruck?'ВЫБРАН':'ВЫБРАТЬ')+'</small>';if(i>=3)b.innerHTML='<svg viewBox="0 0 220 100"><ellipse cx="110" cy="85" rx="98" ry="9" fill="#0005"/><path d="M12 70L24 48L64 42L88 20H147L177 46L208 53V78H12Z" fill="'+hex+'"/><path d="M72 42L92 25H119V42Z M124 25H144L165 42H124Z" fill="#172f40"/><path d="M15 61H33M191 62H206" stroke="#f8e9ae" stroke-width="7"/>'+[51,172].map(xx=>'<circle cx="'+xx+'" cy="77" r="16" fill="#0b1014"/><circle cx="'+xx+'" cy="77" r="8" fill="#a2afb9"/>').join('')+'</svg><strong>'+name+'</strong><p>'+desc+'</p><small>'+(i===selectedTruck?'ВЫБРАН':'ВЫБРАТЬ')+'</small>';b.onclick=()=>{selectedTruck=i;try{localStorage.birchVehicle=i}catch{}garageDraw()};$('garageGrid').append(b)});isCar=selectedTruck>=3;carBody.color.setHex(garageVehicles[selectedTruck][2]);orange.color.setHex(garageVehicles[selectedTruck][2]);view=isCar?1:0;$('currentTruck').textContent='Текущая машина: '+garageVehicles[selectedTruck][0]}
 function page(id){for(let p of ['homePage','garagePage','routes','settings'])$(p).hidden=p!==id}
 $('home').onclick=()=>page('homePage');$('garageTab').onclick=()=>{garageDraw();page('garagePage')};$('jobs').onclick=()=>page('routes');$('prefs').onclick=()=>page('settings');$('startDrive').onclick=()=>$('free').click();$('startKazan').onclick=()=>realButton.click();garageDraw();page('homePage');
 
