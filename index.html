@@ -350,7 +350,7 @@ if(season===2){asphalt.color.setHex(0xb7c5ce)}
 if(night){scene.background.setHex(0x101a2b);scene.fog.color.setHex(0x101a2b);scene.fog.density=.013;sun.intensity=.08;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.28});skyDome.visible=false}
 else{scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=2});skyDome.visible=true;sun.intensity=2.3}
 }
-modeRow.onchange=atmosphere
+modeRow.onchange=e=>{e.stopPropagation();atmosphere()};$('settings').onchange=atmosphere
 const lamps=new T.Group();scene.add(lamps)
 for(let i=0;i<24;i++){let pz=i*80-960;box(lamps,8,4,pz,.14,8,.14,steel);box(lamps,7.3,8,pz,1.5,.1,.2,white)}
 const headlights=[]
@@ -447,7 +447,7 @@ try{localStorage.kamMoney=money}catch{}
 $('from').value=job.b;$('to').value=job.a;job=null;reset();pause()}
 }
 road.position.z=Math.round(z/960)*960;ground.position.z=z;ground.position.x=realWorld?x:0
-sun.position.set(-40,65,z+25);sun.target.position.z=z
+sun.position.set(x-40,65,z+25);sun.target.position.x=x;sun.target.position.z=z
 truck.position.set(x,0,z);truck.rotation.set(pitch,-heading,roll,'YXZ');truck.visible=view!==1
 red.emissive.set(pressure>.1?0xff2411:0x871004)
 for(let w of wheels){w.pivot.rotation.y=w.front?-steer:0;w.tire.rotation.x=w.hub.rotation.x=-travel/.59}
