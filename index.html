@@ -44,11 +44,11 @@ if(n%5===0)roadPoly('#ffffff12',za,za-.06,-5.7,5.7,.015)
 for(let off of [-5.8,5.65])roadPoly('#e7e8df',za,zb,off,off+.14,.02)
 if(n%3===0)roadPoly('#f1ece0',za,zb,-.08,.08,.03)
 for(let side of [-1,1]){
-let root=rp(za,side*12),top=rp(za,side*12,6)
+let off=side*(11+Math.abs(Math.sin(za*.31+side))*9),height=6+Math.abs(Math.sin(za*.19))*3
+let root=rp(za,off),top=rp(za,off,height)
 if(!root||!top)continue
-let size=Math.abs(root[1]-top[1]),tx=root[0],ty=root[1]
-c.fillStyle='#deded2';c.fillRect(tx-size*.026,ty-size,size*.052,size)
-for(let k=0;k<8;k++){let a=k*2.4,xx=tx+Math.cos(a)*size*.15,yy=ty-size*.87+Math.sin(a)*size*.14;c.fillStyle=(season===2?['#bdcfd5','#dce5e7']:season===1?['#b97d32','#d3a149']:['#427342','#65944c'])[k%2];c.beginPath();c.ellipse(xx,yy,size*.13,size*.2,0,0,7);c.fill()}
+let size=Math.abs(root[1]-top[1]),tx=root[0],ty=root[1],width=size*.57
+c.drawImage(treeSprite(season,Math.abs(Math.floor(za/6))%4),tx-width/2,ty-size,width,size)
 }}
 // Draw traffic in perspective even on devices without WebGL.
 if(!realWorld){
@@ -535,7 +535,42 @@ for(let w of carWheels){w.pivot.rotation.y=w.front?-steer:0;w.tire.rotation.x=w.
 const signCanvas=document.createElement('canvas');signCanvas.width=signCanvas.height=128
 const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#bd352d';signCtx.beginPath();signCtx.arc(64,64,61,0,7);signCtx.fill();signCtx.fillStyle='#f6f2df';signCtx.beginPath();signCtx.arc(64,64,49,0,7);signCtx.fill();signCtx.fillStyle='#20262b';signCtx.textAlign='center';signCtx.font='bold 54px system-ui';signCtx.fillText('90',64,82)
 const signMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(signCanvas),transparent:true,side:T.DoubleSide})
+const treeCache=new Map(),treeMats=new Map()
+function treeSprite(kind,variant){
+let key=kind+':'+variant;if(treeCache.has(key))return treeCache.get(key)
+let cv=document.createElement('canvas');cv.width=180;cv.height=320;let c=cv.getContext('2d')
+let seed=1729+variant*1831+kind*113
+function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+let trunk=c.createLinearGradient(78,0,102,0);trunk.addColorStop(0,'#74736b');trunk.addColorStop(.4,'#e1ddc8');trunk.addColorStop(.7,'#bfc1b2');trunk.addColorStop(1,'#686d62')
+c.fillStyle=trunk;c.beginPath();c.moveTo(80,320);c.lineTo(86,144);c.lineTo(91,97);c.lineTo(95,164);c.lineTo(101,320);c.fill()
+for(let i=0;i<60;i++){let yy=164+rand()*156,xx=82+rand()*16;c.fillStyle=rand()<.5?'#41483d':'#777768';c.fillRect(xx,yy,2+rand()*7,.7+rand()*2)}
+let clusters=[]
+for(let i=0;i<27;i++){
+let a=rand()*Math.PI*2,rr=Math.sqrt(rand()),xx=90+Math.cos(a)*rr*59,yy=89+Math.sin(a)*rr*73
+clusters.push([xx,yy,13+rand()*20,14+rand()*20])
+c.strokeStyle='#716c55';c.lineWidth=1+rand()*2.2;c.beginPath();c.moveTo(90,190+rand()*52);c.quadraticCurveTo(90,yy+40,xx,yy);c.stroke()
+}
+let palette=kind===2?['#849b9b','#acbeb8','#d7e0d9','#e9eee5']:kind===1?['#674323','#936025','#be8732','#d5aa4a']:['#284a2b','#426b36','#5c873e','#84a84e']
+for(let [xx,yy,rx,ry] of clusters){
+let g=c.createRadialGradient(xx-rx*.25,yy-ry*.25,1,xx,yy,Math.max(rx,ry));g.addColorStop(0,palette[2]);g.addColorStop(1,palette[0]);c.fillStyle=g;c.beginPath();c.ellipse(xx,yy,rx,ry,0,0,7);c.fill()
+for(let j=0;j<175;j++){
+let a=rand()*Math.PI*2,r=Math.sqrt(rand()),px=xx+Math.cos(a)*rx*r,py=yy+Math.sin(a)*ry*r
+c.fillStyle=palette[Math.min(3,Math.max(0,Math.floor(rand()*3+(yy-py)/ry*.65+1)))];c.beginPath();c.ellipse(px,py,.8+rand()*2.2,.7+rand()*1.5,rand()*3,0,7);c.fill()
+}}
+treeCache.set(key,cv);return cv
+}
+function treeMaterial(kind,variant){
+let key=kind+':'+variant
+if(!treeMats.has(key)){let tex=new T.CanvasTexture(treeSprite(kind,variant));tex.colorSpace=T.SRGBColorSpace;treeMats.set(key,new T.MeshStandardMaterial({map:tex,alphaTest:.42,side:T.DoubleSide,roughness:1}))}
+return treeMats.get(key)
+}
 const track=new T.Group();scene.add(track)
+let treeMeshes=[],treeSeason=-1
+function updateTreeSeason(){
+if(treeSeason===season)return
+treeSeason=season
+for(let [mesh,variant] of treeMeshes)mesh.material=treeMaterial(season,variant)
+}
 let trackCell=Infinity
 function updateTrack(){
 if(realWorld)return
@@ -559,15 +594,16 @@ let mesh=new T.Mesh(g,material);mesh.receiveShadow=true;track.add(mesh)
 ribbon(-7.3,7.3,steel,-.015);ribbon(-6.2,6.2,asphalt,.035)
 ribbon(-5.95,-5.78,white,.055);ribbon(5.78,5.95,white,.055);ribbon(-.09,.09,white,.055,true)
 let count=360
-let trunks=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,7),white,count)
-let crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),leafMat,count*2)
+let trees=Array.from({length:8},(_,j)=>new T.InstancedMesh(new T.PlaneGeometry(1,1),treeMaterial(season,j%4),Math.ceil(count/4)))
+treeMeshes=trees.map((m,j)=>[m,j%4]);treeSeason=season
 let posts=new T.InstancedMesh(new T.BoxGeometry(1,1,1),white,100)
 let lamps2=new T.InstancedMesh(new T.BoxGeometry(1,1,1),steel,30)
 let random=n=>{let v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
 for(let i=0;i<count;i++){
 let zz=begin+i*(finish-begin)/count,side=i%2?1:-1,off=side*(11+random(i+cell*17)*43),xx=roadX(zz)+off,h=5+random(i*3+cell)*5
-obj.position.set(xx,h/2,zz);obj.rotation.set(0,0,0);obj.scale.set(1,h,1);obj.updateMatrix();trunks.setMatrixAt(i,obj.matrix)
-for(let j=0;j<2;j++){obj.position.set(xx+Math.sin(i+j)*.6,h*(.78+j*.18),zz);obj.scale.set(1.7+j*.3,2.1,1.8);obj.updateMatrix();crown.setMatrixAt(i*2+j,obj.matrix)}
+obj.position.set(xx,h/2,zz);obj.scale.set(h*.57,h,1)
+for(let j=0;j<2;j++){obj.rotation.set(0,Math.PI*j/2+random(i)*.6,0);obj.updateMatrix();trees[(i%4)+j*4].setMatrixAt(Math.floor(i/4),obj.matrix)}
+obj.rotation.set(0,0,0)
 }
 for(let i=0;i<100;i++){
 let zz=begin+i*10.8,side=i%2?1:-1;obj.position.set(roadX(zz)+side*7.1,.55,zz);obj.scale.set(.16,1.1,.16);obj.updateMatrix();posts.setMatrixAt(i,obj.matrix)}
@@ -577,7 +613,7 @@ let hills2=new T.InstancedMesh(new T.IcosahedronGeometry(1,2),hills.material,36)
 for(let i=0;i<36;i++){let zz=begin+(i%18)*65,side=i<18?-1:1;obj.position.set(roadX(zz)+side*(165+random(i+cell)*140),-13,zz);obj.scale.set(65+random(i*7)*45,28+random(i*13)*34,75);obj.updateMatrix();hills2.setMatrixAt(i,obj.matrix)}
 let reflectors=new T.InstancedMesh(new T.BoxGeometry(1,1,1),gold,50)
 for(let i=0;i<50;i++){let zz=begin+i*21.6,side=i%2?1:-1;obj.position.set(roadX(zz)+side*7.1,1,zz);obj.scale.set(.19,.2,.19);obj.updateMatrix();reflectors.setMatrixAt(i,obj.matrix)}
-track.add(trunks,crown,posts,lamps2,hills2,reflectors)
+track.add(...trees,posts,lamps2,hills2,reflectors)
 let signs=new T.InstancedMesh(new T.PlaneGeometry(1,1),signMaterial,8)
 let signPosts=new T.InstancedMesh(new T.BoxGeometry(1,1,1),steel,8)
 for(let i=0;i<8;i++){
@@ -615,7 +651,7 @@ camera.position.y=view===1?(isCar?1.18:2.96)+pitch*3:view===2?9:5.25
 camera.lookAt(truck.position.clone().addScaledVector(dir,view===1?55:7).add(new T.Vector3(0,view===1?(isCar?1.18:2):1.55,0)))
 $('hud').textContent=['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedIndex]+'   /   '+(job?.mass||(isCar?1600:18000))/1000+' т　'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Пробег　'+(travel/1000).toFixed(1)+' км')
 skyDome.position.copy(camera.position);forest.position.z=road.position.z
-roadLife(now,dt);carFrame();sound();overlay(dt,now);cockpitDraw(now,dt)
+updateTreeSeason();roadLife(now,dt);carFrame();sound();overlay(dt,now);cockpitDraw(now,dt)
 renderer.render(scene,camera);requestAnimationFrame(frame)}
 
 const garageVehicles=[['ВАЗ-2114','Хэтчбек',0x697f92],['Lada Granta','Седан',0x393e47],['Lada Priora','Седан',0x416fa0],['Lada Vesta','Седан',0xc95b19],['ВАЗ-2107','Седан',0xb7bdc2],['ГАЗ-3102','Седан',0xc6c7b9]]
