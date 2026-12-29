@@ -543,7 +543,7 @@ c.fillStyle=night?'#11151a':'#777b77';c.beginPath();c.moveTo(0,0);c.lineTo(w*.02
 c.beginPath();c.moveTo(w,0);c.lineTo(w*.974,0);c.lineTo(w*.91,h*.66);c.lineTo(w,h*.77);c.fill()
 c.fillStyle=night?'#101519':'#c3c4b8';c.fillRect(0,0,w,h*.055)
 let brand=garageVehicles[selectedTruck][0].split(' ')[0],bm=brand==='BMW',mb=brand==='Mercedes',accent=wood?'#ffa847':bm?'#ff8141':mb?'#73dbff':'#8de6da'
-let R=Math.min(w*.104,h*.134),Y=h*.778
+let R=Math.min(w*.086,h*.115),Y=h*.808
 c.save();c.translate(w*.5,Y);c.scale(R/100,R/100);c.textAlign='center';c.textBaseline='middle'
 function plate(x,y,b,d,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,b,d,r);c.fill()}
 function txt(t,x,y,size,color='#f3f8ff',weight=600){c.fillStyle=color;c.font=weight+' '+size+'px Arial';c.fillText(t,x,y)}
@@ -576,8 +576,8 @@ txt((travel/1000).toFixed(2)+' км',0,42,12)
 for(let i=0;i<13;i++)plate(-45+i*7,55,5,7,1,rpm>i*615?(i>10?'#ff4333':accent):'#283341')
 if(pressure>.05)txt('ТОРМОЗ  '+Math.round(pressure*100)+'%',0,90,10,'#ff815a')
 c.restore()
-let rim=Math.min(w*.335,h*.424)
-c.save();c.translate(w/2,h*1.04);c.rotate(steer*(9+Math.min(150,speed*speed*.045)))
+let rim=Math.min(w*.37,h*.435)
+c.save();c.translate(w/2,h*1.04);c.scale(1.18,1);c.rotate(steer*(9+Math.min(150,speed*speed*.045)))
 let leather=c.createLinearGradient(0,-rim,0,0);leather.addColorStop(0,'#343b43');leather.addColorStop(.2,'#141920');leather.addColorStop(1,'#080a0f')
 ring(0,0,rim,'#08090c',rim*.138);ring(0,0,rim,leather,rim*.113);c.setLineDash([3,4]);ring(0,0,rim*.954,accent,.9);c.setLineDash([])
 plate(-rim*.023,-rim*1.055,rim*.046,rim*.11,1,accent)
@@ -722,7 +722,7 @@ track.add(signs,signPosts)
 let last=performance.now(),bank=0
 function frame(now){
 if(panel.open&&now-last<100){requestAnimationFrame(frame);return}
-let elapsed=(now-last)/1000,dt=elapsed>.5?0:Math.min(.4,elapsed);last=now
+let elapsed=(now-last)/1000,dt=elapsed>.5?.1:elapsed;last=now
 
 if(removed<0&&!panel.open&&(!realWorld||worldReady)){
 bank+=dt
