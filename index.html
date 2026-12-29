@@ -1,13 +1,13 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Берёзовый тракт — Дороги России</title><style>body{margin:0;background:#17232c;color:white;font:16px system-ui;overflow:hidden}canvas{display:block}#hud{position:absolute;top:16px;left:16px;background:#111d;padding:18px;border-radius:12px;white-space:pre-line;font-variant-numeric:tabular-nums}#help{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#111d;padding:12px;border-radius:8px}#err{position:absolute;top:40%;left:10%}</style><div id="hud">Загрузка 3D…</div><div id="help">W газ · S тормоз · A/D передачи · M авто · мышь руль · C камера · R сброс</div><div id="err"></div><style>
 body{background:#102029}#hud,#help,button,select{background:#101d29ed;color:#f6fafc;border:1px solid #ffffff24;border-radius:10px;font:600 14px system-ui;padding:12px}#help{width:max-content;max-width:90vw;pointer-events:none}#hud{line-height:1.75}button,select{cursor:pointer}button:hover,.go{background:#ffad44;color:#101920}dialog{border:1px solid #ffffff29;background:#0d1925f7;color:white;width:min(760px,88vw);padding:22px;border-radius:20px;box-shadow:0 24px 80px #0006}dialog::backdrop{background:#08152860}h2{margin:0 0 12px;letter-spacing:2px}small,b{color:#ffb34e}nav,label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}label{justify-content:space-between}#map{aspect-ratio:3;position:relative;overflow:hidden;border-radius:10px;background:#243947}#map img{position:absolute;width:33.34%;height:100%;opacity:.65;filter:invert(1) hue-rotate(180deg) saturate(.5)}svg{position:absolute;width:100%;height:100%;inset:0}circle{cursor:pointer}text{pointer-events:none;fill:white;font:bold 13px system-ui;stroke:#12202e;stroke-width:3;paint-order:stroke}#menu{position:absolute;right:12px;top:12px}#touch{display:none}@media(pointer:coarse){#help{display:none}#touch{display:flex;position:absolute;bottom:10px;width:100%;justify-content:space-around;touch-action:none;user-select:none}#touch button{padding:18px}}
 </style><style>#effects{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#hud,#menu,#touch,#help{z-index:2}#help{left:16px;transform:none;font-size:12px}@media(max-width:980px){#help{display:none}}#hud{font-size:13px;border-left:3px solid #ffac40}</style><canvas id="effects"></canvas><button id="menu">☰ Меню</button><div id="touch"></div>
-<style>#panel{box-sizing:border-box;width:min(1100px,96vw);max-height:92vh;padding:28px;background:linear-gradient(135deg,#182b3d,#0a121d 70%);overflow:auto}#panel h2{font-size:clamp(24px,4vw,42px);letter-spacing:-1px}#panel nav button{flex:1;min-width:100px}#garageGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}.vehicle{background:linear-gradient(145deg,#344b60,#162333);border:1px solid #ffffff25;border-radius:16px;padding:18px;text-align:left}.vehicle.active{border:2px solid #ffad44}.vehicle svg{position:static;width:100%;height:auto}.vehicle strong{display:block;font-size:19px;margin:8px 0}.vehicle p{color:#c0cfda;font-size:13px}.hero{padding:24px;border-radius:16px;background:linear-gradient(110deg,#29465b,#152331);margin:16px 0}.hero h3{font-size:28px;margin:8px 0}.hero p{color:#bdcbd5}#panel [hidden]{display:none!important}</style><style>#panel{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;padding:clamp(20px,4vw,70px);background:radial-gradient(ellipse at 85% 15%,#34584955,transparent 55%),#0d141b}#panel h2{font-size:clamp(32px,5vw,68px);font-weight:850}#panel nav{max-width:1100px}.hero{max-width:1000px;min-height:180px;padding:36px;border:1px solid #ffffff19;background:linear-gradient(125deg,#2c4d48,#15202d)}.hero h3{font-size:clamp(32px,5vw,58px)}.vehicle{transition:transform .2s,background .2s}.vehicle:hover{transform:translateY(-4px)}#garageGrid{max-width:1160px}#homePage{max-width:1100px}#settings{max-width:720px}#routes{max-width:1000px}#buildLabel{position:fixed;right:15px;bottom:15px;font:11px system-ui;color:#bdcbd5}body:has(#panel[open]) #hud,body:has(#panel[open]) #help,body:has(#panel[open]) #touch,body:has(#panel[open]) #effects{visibility:hidden}.bay{margin-top:20px;padding:24px;border-radius:20px;background:linear-gradient(180deg,#1d2933,#0d141b 64%,#303b42 65%,#12191f)}.work{display:grid;grid-template-columns:19% 1fr 21%;align-items:center;gap:12px}.rack{display:grid;gap:6px}.rack button{text-align:left}.rack small,.bay small{color:#80e7cb}.rack .on{border-color:#72e8c5;background:#20403c;color:white}.rack button:hover small{color:inherit}.bay h3{margin:4px 0;font:italic 900 38px system-ui}#panel{padding:2vw 5vw}#panel h2{font-size:30px}#panel nav,#homePage{max-width:none}.go{background:#83ebc7}@media(max-width:760px){.work{display:flex;flex-direction:column}.work>div{width:100%}.work>div:nth-child(2){order:-1}.rack{grid-template-columns:1fr 1fr}.bay{padding:12px}} </style><div id="buildLabel">БЕРЁЗОВЫЙ ТРАКТ · ТИХАЯ ТРАССА</div><dialog id="panel"><small>БЕРЁЗОВЫЙ ТРАКТ　 /　 ЛЕГКОВЫЕ</small><h2>Берёзовый тракт</h2>
+<style>#panel{box-sizing:border-box;width:min(1100px,96vw);max-height:92vh;padding:28px;background:linear-gradient(135deg,#182b3d,#0a121d 70%);overflow:auto}#panel h2{font-size:clamp(24px,4vw,42px);letter-spacing:-1px}#panel nav button{flex:1;min-width:100px}#garageGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}.vehicle{background:linear-gradient(145deg,#344b60,#162333);border:1px solid #ffffff25;border-radius:16px;padding:18px;text-align:left}.vehicle.active{border:2px solid #ffad44}.vehicle svg{position:static;width:100%;height:auto}.vehicle strong{display:block;font-size:19px;margin:8px 0}.vehicle p{color:#c0cfda;font-size:13px}.hero{padding:24px;border-radius:16px;background:linear-gradient(110deg,#29465b,#152331);margin:16px 0}.hero h3{font-size:28px;margin:8px 0}.hero p{color:#bdcbd5}#panel [hidden]{display:none!important}</style><style>#panel{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;padding:clamp(20px,4vw,70px);background:radial-gradient(ellipse at 85% 15%,#34584955,transparent 55%),#0d141b}#panel h2{font-size:clamp(32px,5vw,68px);font-weight:850}#panel nav{max-width:1100px}.hero{max-width:1000px;min-height:180px;padding:36px;border:1px solid #ffffff19;background:linear-gradient(125deg,#2c4d48,#15202d)}.hero h3{font-size:clamp(32px,5vw,58px)}.vehicle{transition:transform .2s,background .2s}.vehicle:hover{transform:translateY(-4px)}#garageGrid{max-width:1160px}#homePage{max-width:1100px}#settings{max-width:720px}#routes{max-width:1000px}#buildLabel{position:fixed;right:15px;bottom:15px;font:11px system-ui;color:#bdcbd5}body:has(#panel[open]) #hud,body:has(#panel[open]) #help,body:has(#panel[open]) #touch,body:has(#panel[open]) #effects{visibility:hidden}.bay{margin-top:20px;padding:24px;border-radius:20px;background:linear-gradient(180deg,#1d2933,#0d141b 64%,#303b42 65%,#12191f)}.work{display:grid;grid-template-columns:19% 1fr 21%;align-items:center;gap:12px}.rack{display:grid;gap:6px}.rack button{text-align:left}.rack small,.bay small{color:#80e7cb}.rack .on{border-color:#72e8c5;background:#20403c;color:white}.rack button:hover small{color:inherit}.bay h3{margin:4px 0;font:italic 900 38px system-ui}#panel{padding:2vw 5vw}#panel h2{font-size:30px}#panel nav,#homePage{max-width:none}.go{background:#83ebc7}@media(max-width:760px){.work{display:flex;flex-direction:column}.work>div{width:100%}.work>div:nth-child(2){order:-1}.rack{grid-template-columns:1fr 1fr}.bay{padding:12px}} </style><style>.spec{color:#95ebd1;margin:0 0 12px}.tip{font-size:12px;color:#c3d2db}.work .rack{max-height:clamp(320px,51vh,580px);overflow:auto;padding-right:6px;scrollbar-color:#60b9a2 #12202b;grid-auto-rows:max-content}.work .rack button{padding:10px;font-size:13px}.work{grid-template-columns:21% minmax(0,1fr) 24%}.bay h3{font-size:30px}.bay{padding:16px}.work center button{margin:2px!important}@media(max-width:760px){.work .rack{max-height:200px}.work .rack:first-child{max-height:145px}.work .rack button{font-size:12px;padding:7px}}</style><div id="buildLabel">БЕРЁЗОВЫЙ ТРАКТ · V16</div><dialog id="panel"><small>БЕРЁЗОВЫЙ ТРАКТ　 /　 ЛЕГКОВЫЕ</small><h2>Берёзовый тракт</h2>
 <nav><button id="home">Мастерская</button><button id="resume" class="go">Продолжить</button><button id="garageTab">Машины</button><button id="jobs">Маршруты и карта</button><button id="prefs">Настройки</button></nav>
 <section id="homePage"><div class="hero"><small>КАРЬЕРА ВОДИТЕЛЯ</small><h3>Берёзовый тракт</h3><p>Езда из салона · встречный поток · лето, осень и зима · день и ночь</p><button id="startDrive" class="go">На берёзовую трассу</button> <button id="startKazan">Казань · тест улиц</button></div><p id="currentTruck"></p></section><section id="garagePage" hidden><small>ГАРАЖ / 6 АВТОМОБИЛЕЙ</small><div id="garageGrid"></div><p>Выбери легковой автомобиль. Модели стилизованы.</p></section><section id="routes" hidden><div id="map"></div><small>Игровые маршруты 1:100 · <a style="color:white" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></small>
 <label>Откуда<select id="from"></select>Куда<select id="to"></select></label>
 <label>Режим<select id="cargo"><option>Поездка</option><option>Прогулка</option><option>Дальний маршрут</option></select></label>
 <p id="info"></p><nav><button id="take" class="go">Начать маршрут</button><button id="free">Свободная езда</button></nav></section>
-<section id="settings" hidden><label>Коробка · 6 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Погода<select id="weather"><option>Ясно</option><option>Дождь</option><option>Снег</option></select></label><label>Громкость<input type="range" id="volume" min="0" max="100" value="44"></label><label>Графика<select id="quality"><option>Высокая</option><option>Экономная</option></select></label>Легковые автомобили · 6 передач · 6 000 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><b id="balance"></b></dialog><script type="module">
+<section id="settings" hidden><label>Коробка · 5–10 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Погода<select id="weather"><option>Ясно</option><option>Дождь</option><option>Снег</option></select></label><label>Громкость<input type="range" id="volume" min="0" max="100" value="44"></label><label>Графика<select id="quality"><option>Высокая</option><option>Экономная</option></select></label>Легковые автомобили · 5–10 передач · 6 000 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><b id="balance"></b></dialog><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0xa6c8df);scene.fog=new T.FogExp2(0xa6c8df,.0018);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,1800);const canvas=document.createElement('canvas')
 let renderer
@@ -99,37 +99,40 @@ const limits=[55,92,132,174,218,260]
 let speed=0,x=1.7,z=0,heading=0,yaw=0,steer=0,gear=1,shift=0,rpm=850,boost=0,pressure=0,roll=0,pitch=0,travel=0,slip=0
 // Road coordinates are measured across the lane and along the world Z axis.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
-const roadX=z=>115*Math.sin(z*.0021)+33*Math.sin(z*.00455)+9*Math.sin(z*.009)
-const roadSlope=z=>115*.0021*Math.cos(z*.0021)+33*.00455*Math.cos(z*.00455)+9*.009*Math.cos(z*.009)
-const roadBend=z=>(-115*.0021**2*Math.sin(z*.0021)-33*.00455**2*Math.sin(z*.00455)-9*.009**2*Math.sin(z*.009))/(1+roadSlope(z)**2)**1.5
+let sprint=false,clockRun=0,hundred=0
+const roadX=z=>sprint?0:115*Math.sin(z*.0021)+33*Math.sin(z*.00455)+9*Math.sin(z*.009)
+const roadSlope=z=>sprint?0:115*.0021*Math.cos(z*.0021)+33*.00455*Math.cos(z*.00455)+9*.009*Math.cos(z*.009)
+const roadBend=z=>sprint?0:(-115*.0021**2*Math.sin(z*.0021)-33*.00455**2*Math.sin(z*.00455)-9*.009**2*Math.sin(z*.009))/(1+roadSlope(z)**2)**1.5
 const roadAngle=z=>Math.atan(-roadSlope(z))
 let driveMode=0,diffLock=0,assist=true,invertMouse=false,velocityLat=0,engineBrake=0,wheelSpin=0
 function step(dt,gas,brake,input,mass,mu,automatic){
 shift=Math.max(0,shift-dt)
 let km=speed*3.6,limit=limits[gear-1],raw=km*6000/limit
 if(automatic&&!shift){
-if(raw>5710&&gear<6){gear++;shift=.24}
-else if(gear>1&&km<limits[gear-2]*.83){gear--;shift=.18}}
+if(raw>5710&&gear<limits.length){gear++;shift=.24-.06*kit[10]}
+else if(gear>1&&km<limits[gear-2]*.83){gear--;shift=.18-.04*kit[10]}}
 limit=limits[gear-1];raw=km*6000/limit
 let goal=clamp(Math.max(gas&&!brake?1600:850,raw),850,6000)
 rpm+=(goal-rpm)*(1-Math.exp(-dt*(shift?10:17)))
-boost+=((gas&&!brake?1:0)-boost)*(1-Math.exp(-dt*3))
+boost+=((gas&&!brake?1:0)-boost)*(1-Math.exp(-dt*(3-.36*kit[8])))
 pressure+=((brake?1:0)-pressure)*(1-Math.exp(-dt*22))
 let radius=isCar?.32:.59,ratio=6000*radius*Math.PI/30*3.6/limit
 let torque=torqueMax*Math.min(1,.54+rpm/7600,5350/rpm)*(.52+.48*boost)
-let drive=gas&&!brake&&!shift&&raw<6000?torque*ratio*.88/radius/(mass*1.18):0
+let drive=gas&&!brake&&!shift&&raw<6000?torque*ratio*.88/radius/(mass*(1.18-.035*kit[17])):0
 let maxGrip=mu*9.81*(mu<.3?[1,.8,1.55]:mu<.7?[1.1,1.02,1.14]:[1.18,1.32,1.07])[kit[1]]
+maxGrip*=1+kit[12]*speed**2*.000018
 let drivenShare=driveMode===0?.68:driveMode===1?.92:.8
 let available=maxGrip*drivenShare
 wheelSpin+=(clamp((drive-available)/Math.max(1,available),0,1)-wheelSpin)*(1-Math.exp(-dt*9))
-let traction=Math.min(drive,available)*(1-wheelSpin*(diffLock?.12:.35))
+let traction=Math.min(drive,available)*(1-wheelSpin*(assist?.045:diffLock?.12:.35))
 engineBrake=(!gas&&raw>900?ratio*(isCar?35:450)/mass:0)
 let ax=traction-pressure*Math.min([9.1,10.6,12][kit[2]],maxGrip*.99)
 ax=clamp(ax,-maxGrip*.96,maxGrip*.96)
 let shoulder=!realWorld&&Math.abs(x)>2.65?clamp((Math.abs(x)-2.65)/.85,0,1):0
-let resistance=.135+shoulder*(.6+.035*speed)+.405/weight*speed*speed+engineBrake
+let resistance=.135+shoulder*(.6+.035*speed)+(.405+.035*kit[12])/weight*speed*speed+engineBrake
 let acc=ax-resistance
-speed=clamp(speed+acc*dt,0,250/3.6)
+speed=clamp(speed+acc*dt,0,limits.at(-1)/3.6)
+if(sprint&&(gas||clockRun)){clockRun+=dt;if(!hundred&&speed*3.6>=100)hundred=clockRun}
 let lateralGrip=(1-.38*shoulder)*Math.sqrt(Math.max(.02,maxGrip**2-ax**2))
 let maxSteer=.61/(1+.019*speed**2)
 let curvature=realWorld?0:roadBend(z),wheelbase=isCar?2.65:4.3
@@ -182,8 +185,8 @@ $('map').onclick=e=>{if(e.target.dataset.i){$('to').value=e.target.dataset.i;pre
 $('routes').onchange=preview
 $('jobs').onclick=()=>{$('settings').hidden=true;$('routes').hidden=false}
 $('prefs').onclick=()=>{$('settings').hidden=false;$('routes').hidden=true}
-function reset(){speed=heading=slip=yaw=target=steer=pressure=boost=shift=roll=pitch=wheelSpin=0;rpm=850;x=1.7;gear=1}
-panel.oncancel=e=>{if(removed>=0)e.preventDefault()};function pause(){keys.clear();target=0;preview();page('homePage');if(!panel.open)panel.showModal()}
+function reset(){hundred=clockRun=0;speed=heading=slip=yaw=target=steer=pressure=boost=shift=roll=pitch=wheelSpin=0;rpm=850;x=1.7;gear=1}
+panel.oncancel=e=>{if(removed>=0)e.preventDefault()};function pause(){workshop();keys.clear();target=0;preview();page('homePage');if(!panel.open)panel.showModal()}
 $('menu').onclick=pause
 $('resume').onclick=()=>panel.close()
 $('take').onclick=()=>{job=preview();notice='';travel=0;reset();clearRoad();panel.close()}
@@ -197,16 +200,17 @@ asphalt.color.set([0x41444a,0x232b34,0xd3dde2][wet])
 scene.fog.color.set([0xbcd9ee,0x899eae,0xd4e1ea][wet]);scene.background.copy(scene.fog.color);environment(wet)
 try{for(let id of ['sens','auto','quality','weather','volume'])localStorage[(id==='auto'?'sport':'kam')+id]=$(id).value}catch{}}
 $('settings').onchange=settings
+function rememberDrive(){kit[15]=driveMode;kit[16]=diffLock;try{localStorage.btGarage=JSON.stringify(builds)}catch{}}
 function press(code){
 if(panel.open)return
 keys.add(code)
-if(code==='KeyD'||code==='KeyA'){let previousGear=gear;$('auto').selectedIndex=1;gear=Math.min(6,Math.max(1,gear+(code==='KeyD'?1:-1)));shift=gear===previousGear?0:.22}
+if(code==='KeyD'||code==='KeyA'){let previousGear=gear;$('auto').selectedIndex=1;gear=Math.min(limits.length,Math.max(1,gear+(code==='KeyD'?1:-1)));shift=gear===previousGear?0:.22-.06*kit[10]}
 if(code==='KeyM')$('auto').selectedIndex=1-$('auto').selectedIndex
 if(code==='KeyC')view=(view+1)%3
 if(code==='KeyL'){diffLock=1-diffLock;$('lock').checked=!!diffLock}
 if(code==='KeyV'){driveMode=(driveMode+1)%3;$('drive').selectedIndex=driveMode}
 if(code==='KeyR'){if(realWorld){speed=0;loadWorld(true)}else reset()}
-if(code==='Escape')pause()}
+if(code==='KeyV'||code==='KeyL')rememberDrive();if(code==='Escape')pause()}
 window.onkeydown=e=>{if(!e.repeat&&!panel.open&&!e.ctrlKey&&!e.metaKey&&['KeyW','KeyS','KeyA','KeyD','KeyR','KeyM','KeyC','KeyL','KeyV','ArrowLeft','ArrowRight','Escape'].includes(e.code)){e.preventDefault();press(e.code)}}
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=()=>{keys.clear();target=0}
@@ -347,13 +351,13 @@ c.textAlign='center';c.textBaseline='middle'
 for(let i=0;i<=count*4;i++){
 let a=ang(i/(count*4)),u=Math.cos(a),v=Math.sin(a)
 c.strokeStyle=i%4?'#84929e':'white';c.lineWidth=i%4?1:2;c.beginPath();c.moveTo(u*84,v*84);c.lineTo(u*(i%4?81:76),v*(i%4?81:76));c.stroke()
-if(!(i%4)){c.fillStyle='#dae5ed';c.font='bold 11px system-ui';c.fillText(String(tach?i/4:i/4*20),u*65,v*65)}}
+if(!(i%4)){c.fillStyle='#dae5ed';c.font='bold 11px system-ui';c.fillText(String(tach?i/4:i/4*max/13),u*65,v*65)}}
 c.save();c.rotate(ang(val/max));c.fillStyle='#ff643d';c.beginPath();c.moveTo(81,0);c.lineTo(39,-3);c.lineTo(39,3);c.fill();c.restore()
 c.fillStyle='#fff';c.font='bold '+(tach?29:39)+'px system-ui';c.fillText(number,0,0)
 c.fillStyle='#b8c5d2';c.font='600 12px system-ui';c.fillText(unit,0,27)
 c.fillStyle='#ffb44c';c.font='bold 18px system-ui';c.fillText(tach?'×1000':($('auto').selectedIndex?'M':'A')+gear,0,64)
 c.restore()}
-if(!(isCar&&view===1)){gauge(w-r-16,base,r,speed*3.6,260,13,'км/ч',Math.round(speed*3.6),false)
+if(!(isCar&&view===1)){gauge(w-r-16,base,r,speed*3.6,scaleMax(),13,'км/ч',Math.round(speed*3.6),false)
 gauge(w-2.85*r-19,base+r*.2,r*.8,rpm,6000,6,'об/мин',Math.round(rpm),true)}
 if(Math.abs(slip)>.024){c.font='bold 15px system-ui';c.fillStyle='#ffb640';c.textAlign='center';c.fillText('ЗАНОС',w/2,h*.2)}
 }
@@ -408,7 +412,7 @@ async function loadWorld(spawn=false){
 }
 const realButton=document.createElement('button');realButton.textContent='Казань — реальные улицы';$('free').after(realButton);
 realButton.onclick=()=>{if(renderer.domElement===canvas){alert('Для реальных улиц необходим WebGL.');return}job=null;reset();travel=0;let city=cities[+$('from').value];originLat=55.79;originLon=49.12;x=z=0;realWorld=true;worldReady=false;worldKey='';road.visible=forest.visible=false;if(panel.open)panel.close();loadWorld(true)};
-for(const id of ['take','free']){let old=$(id).onclick;$(id).onclick=()=>{realWorld=false;worldReady=false;worldGroup.visible=false;road.visible=forest.visible=true;old()}}
+for(const id of ['take','free']){let old=$(id).onclick;$(id).onclick=()=>{sprint=false;trackCell=Infinity;realWorld=false;worldReady=false;worldGroup.visible=false;road.visible=forest.visible=true;old()}}
 
 
 let isCar=true,night=false,wipers=true,season=0,collisionFlash=0
@@ -420,7 +424,7 @@ $('settings').prepend(modeRow)
 const controls=document.createElement('div')
 controls.innerHTML='<label>Привод<select id="drive"><option>Задний</option><option>Полный</option><option>Передний</option></select></label><label>Блокировка дифференциала<input type="checkbox" id="lock"></label><label>Стабилизация<input type="checkbox" id="assist" checked></label><label>Инверсия мыши<input type="checkbox" id="invert"></label><p>L — блокировка · V — привод.</p>'
 $('settings').prepend(controls)
-controls.onchange=()=>{driveMode=$('drive').selectedIndex;diffLock=+$('lock').checked;assist=$('assist').checked;invertMouse=$('invert').checked}
+controls.onchange=()=>{driveMode=$('drive').selectedIndex;diffLock=+$('lock').checked;assist=$('assist').checked;invertMouse=$('invert').checked;rememberDrive()}
 const seasonColors=[0x3c7136,0xb8732a,0xc3d3d9]
 function atmosphere(){
 season=$('season').selectedIndex;night=!!$('daylight').selectedIndex;wipers=!$('wiper').selectedIndex
@@ -512,7 +516,7 @@ c.strokeStyle=night?'#8ce9c7':'#ced8de';let ticks=max===6?6:13;for(let i=0;i<=ti
 let a=Math.PI*(.78+Math.min(1,val/max)*1.45);c.strokeStyle='#ff674f';c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R*.77,cy+Math.sin(a)*R*.77);c.stroke();c.fillText(label,cx,cy+R*.5)
 }
 let R=Math.min(w*.078,h*.091),y=h*.758
-dial(w*.235,y,R,rpm/1000,6,'×1000');dial(w*.43,y,R,speed*3.6,260,'км/ч')
+dial(w*.235,y,R,rpm/1000,6,'×1000');dial(w*.43,y,R,speed*3.6,scaleMax(),'км/ч')
 for(let i=0;i<6;i++){c.fillStyle=rpm>4800+i*180?(i>3?'#ff3e30':'#ffc04c'):'#293139';c.beginPath();c.arc(w*(.31+i*.008),h*.704,Math.max(2,h*.0035),0,7);c.fill()}
 c.fillStyle=night?'#8bd3b1':'#5f917e';c.fillRect(w*.31,h*.717,w*.043,h*.052);c.fillStyle='#071810';c.font='bold '+Math.max(9,h*.015)+'px monospace';c.fillText(($('auto').selectedIndex?'M':'A')+gear,w*.332,h*.75)
 for(let i=0;i<2;i++){c.fillStyle='#070b0e';c.fillRect(w*(.66+i*.1),h*.69,w*.07,h*.025);c.fillStyle='#8c9696';for(let j=0;j<4;j++)c.fillRect(w*(.665+i*.1),h*.694+j*4,w*.06,1)}
@@ -528,7 +532,7 @@ if(collisionFlash>0){c.fillStyle='#df372a'+Math.round(Math.min(.35,collisionFlas
 }
 let nextMeet=360,serial=0
 function clearRoad(){
-nextMeet=travel+300+Math.random()*180
+nextMeet=travel+240+Math.random()*130
 for(let t of traffic){t.offset=Infinity;t.group.visible=false}
 }
 function populate(){
@@ -536,18 +540,18 @@ if(travel<nextMeet||traffic.some(t=>t.offset>=-12&&t.offset<320))return
 let t=traffic[serial++%traffic.length],same=Math.random()<.48
 t.lane=same?1.7:-1.7;t.velocity=same?12+Math.random()*5:17+Math.random()*7
 t.offset=same?275:320
-nextMeet=travel+900+Math.random()*350
+nextMeet=travel+730+Math.random()*310
 }
 function roadLife(now,dt){
 let live=panel.open?0:dt
 lamps.visible=false;birches.visible=false;road.visible=false;forest.visible=false;track.visible=!realWorld
 for(let {light,side} of headlights){let a=heading+(realWorld?0:roadAngle(z)),px=realWorld?x:roadX(z)+x*Math.cos(roadAngle(z)),pz=realWorld?z:z+x*Math.sin(roadAngle(z));light.visible=night;light.position.set(px+Math.cos(a)*side,1.1,pz-Math.sin(a)*side);light.target.position.set(px+Math.sin(a)*80,0,pz-Math.cos(a)*80)}
-if(live&&!realWorld)populate()
+if(live&&!realWorld&&!sprint)populate()
 for(let car of traffic){
 car.group.visible=false;if(!Number.isFinite(car.offset))continue
 if(realWorld)continue
 let previous=car.offset;car.offset+=(car.lane<0?-speed-car.velocity:car.velocity-speed)*live
-if(previous>=0&&car.offset<0)nextMeet=travel+650+Math.random()*330
+if(previous>=0&&car.offset<0)nextMeet=travel+490+Math.random()*300
 if(car.offset < -140||car.offset>550){car.offset=Infinity;continue}
 car.group.visible=Math.abs(car.offset)<240
 let cz=z-car.offset,ca=roadAngle(cz);car.group.position.set(roadX(cz)+car.lane*Math.cos(ca),0,cz+car.lane*Math.sin(ca));car.group.rotation.y=-(ca+(car.lane<0?Math.PI:0))
@@ -682,8 +686,8 @@ let dir=new T.Vector3(Math.sin(worldHeading),0,-Math.cos(worldHeading))
 camera.position.copy(truck.position).addScaledVector(dir,view===1?(isCar?.6:3.5):view===2?-17:-11)
 camera.position.y=view===1?(isCar?1.18:2.96)+pitch*3:view===2?9:5.25
 camera.lookAt(truck.position.clone().addScaledVector(dir,view===1?55:7).add(new T.Vector3(0,view===1?(isCar?1.18:2):1.55,0)))
-$('hud').textContent=Math.round(speed*3.6)+' км/ч　'+gear+' / 6　'+['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedIndex]+'   /   '+(weight)/1000+' т　'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Пробег　'+(travel/1000).toFixed(1)+' км')
-camera.rotateZ(view===1?roll*.24:0);sun.position.x=worldX-40;sun.target.position.x=worldX;skyDome.position.copy(camera.position);forest.position.z=road.position.z
+$('hud').textContent=Math.round(speed*3.6)+' км/ч　'+gear+' / '+limits.length+'　'+['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedIndex]+'   /   '+(weight)/1000+' т　'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Пробег　'+(travel/1000).toFixed(1)+' км')
+camera.rotateZ(view===1?roll*.24:0);sun.position.x=worldX-40;sun.target.position.x=worldX;if(sprint)$('hud').textContent+='\n0–100　'+(hundred||clockRun).toFixed(2)+' с';skyDome.position.copy(camera.position);forest.position.z=road.position.z
 updateTreeSeason();roadLife(now,dt);carFrame();sound();overlay(dt,now);cockpitDraw(now,dt)
 renderer.render(scene,camera);requestAnimationFrame(frame)}
 
@@ -696,23 +700,52 @@ modelIndex=selectedTruck
 while(playerCar.children.length){let o=playerCar.children[0];playerCar.remove(o);o.traverse(v=>{if(v.isMesh)v.geometry.dispose()})}
 carWheels=buildCar(playerCar,carBody,selectedTruck)
 }
+const engines=[['1.6 MPI',109,0],['2.0 MPI',143,38],['2.5 Turbo',225,86],['1.8 Sport',160,19],['3.0 V6',280,112],['3.2 R6 Turbo',410,145],['4.4 V8',510,170],['5.0 V8 Kompressor',680,202],['5.2 V10',750,226],['6.5 V12',860,260],['V12 Twin Turbo',1200,320],['8.0 V16 Quad Turbo',2000,445]]
+const boxes=[[55,92,132,174,218,260],[48,80,115,151,190,226],[62,103,148,195,244,291],[65,110,164,230,300],[62,102,146,193,240,290,345],[58,95,134,176,220,267,315,370],[63,103,143,183,224,266,309,353,399,455]]
 const parts=[
-['Двигатель',['1.6 MPI','2.0 MPI','2.5 Turbo']],
+['Двигатель',engines.map(([n,h])=>n+' · '+h+' л.с.')],
 ['Шины',['Дорожные','Спорт','Зимние']],
 ['Тормоза',['Стандарт','Вентилируемые','Керамика']],
-['Коробка',['6 · стандарт','6 · короткая','6 · длинная']],
+['Коробка',['6 · стандарт','6 · короткая','6 · длинная','5 · классика','7 · робот','8 · спорт','10 · гиперкар']],
 ['Подвеска',['Комфорт','Спорт','Трек']],
-['Выпуск',['Заводской','Прямоточный','Коллектор 4-2-1']]]
+['Выпуск',['Заводской','Прямоточный','Коллектор 4-2-1']],
+['Краска',['Лёд','Янтарь','Рубин','Жемчуг','Хвоя','Графит','Чёрный','Синий','Лайм','Фиолетовый']],
+['Впуск',['Штатный','Холодный +3%','Ресивер +6%']],
+['Наддув',['Базовый','Stage 1 +10%','Stage 2 +20%','Stage 3 +30%']],
+['ЭБУ',['Завод','Спорт +5%','Гонки +10%']],
+['Сцепление',['Обычное','Усиленное','Двухдисковое']],
+['Облегчение',['Без изменений','−45 кг','−95 кг','−140 кг']],
+['Аэродинамика',['Стандарт','Спойлер','Антикрыло']],
+['Главная пара',['Базовая','Короткая −10%','Длинная +10%']],
+['Диски',['Серебро','Бронза','Графит','Белые']],
+['Привод',['Задний','Полный','Передний']],
+['Дифференциал',['Открытый','Блокировка']],
+['Маховик',['Стандарт','Лёгкий','Спортивный']]]
 let builds=garageVehicles.map((v,i)=>[1,0,1,0,1,0,i])
 try{let b=JSON.parse(localStorage.btGarage);if(b?.length===6)builds=b}catch{}
-const colors=['#92b7c8','#f09d35','#cc4545','#e7e9ef','#608c79','#858197']
+const colors=['#92b7c8','#f09d35','#cc4545','#e7e9ef','#608c79','#858197','#262b34','#245bb9','#b0d53c','#8d49aa']
 let removed=-1;let kit,weight,power,torqueMax,activePart=0
+const rimFinishes=[steel,mat(0xc59758),mat(0x303743),white]
+function trimCar(group,wheels){
+for(let w of wheels)w.hub.material=rimFinishes[kit[14]]
+let old=group.getObjectByName('wing')
+if(old){group.remove(old);old.traverse(o=>{if(o.isMesh)o.geometry.dispose()})}
+if(!kit[12]||removed===12)return
+let wing=new T.Group();wing.name='wing';group.add(wing)
+for(let x of [-.54,.54])box(wing,x,.91+kit[12]*.06,1.81,.06,.17+kit[12]*.15,.12,dark)
+box(wing,0,.98+kit[12]*.14,1.81,1.55+kit[12]*.14,.065,.27,dark)
+}
+function scaleMax(){return limits.at(-1)>260?520:260}
 function tune(){
 kit=builds[selectedTruck]
-weight=[1040,1150,1170,1290,1080,1450][selectedTruck]+[0,38,86][kit[0]]-kit[5]*4
-torqueMax=[143,188,295][kit[0]]*(1+kit[5]*.025)
-power=Math.round(torqueMax*5350/7023)
-limits.splice(0,6,...[55,92,132,174,218,260].map(v=>v*[1,.87,1.12][kit[3]]))
+parts.forEach(([,options],i)=>{if(!Number.isInteger(kit[i])||!options[kit[i]])kit[i]=0})
+let engine=engines[kit[0]]
+weight=[1040,1150,1170,1290,1080,1450][selectedTruck]+engine[2]-kit[5]*4-[0,45,95,140][kit[11]]+kit[8]*8+kit[12]*4+(kit[15]===1?58:0)-kit[17]*3
+power=Math.round(engine[1]*(1+kit[5]*.025+kit[7]*.03+kit[8]*.1+kit[9]*.05))
+torqueMax=power*7023/5350
+limits.splice(0,limits.length,...boxes[kit[3]].map(v=>v*[1,.9,1.1][kit[13]]))
+gear=Math.min(gear,limits.length);trimCar(playerCar,carWheels)
+driveMode=kit[15];diffLock=kit[16];$('drive').selectedIndex=driveMode;$('lock').checked=!!diffLock
 carBody.color.setHex(parseInt(colors[kit[6]].slice(1),16))
 try{localStorage.btGarage=JSON.stringify(builds)}catch{}
 }
@@ -722,12 +755,13 @@ releaseBay()
 const cv=$('studio'),c=cv.getContext('2d'),room=new T.Scene(),eye=new T.PerspectiveCamera(36,1,.05,60),body=new T.Group()
 room.add(body)
 const paint=mat(parseInt(colors[kit[6]].slice(1),16)),black=mat(0x10151c),mint=mat(0x69edc5),chrome=mat(0xbcc9d7),wall=mat(0x172132),lamp=mat(0xf1fffa)
-let tires=buildCar(body,paint,selectedTruck)
+let tires=buildCar(body,paint,selectedTruck);trimCar(body,tires)
 let bonnet=new T.Group();body.add(bonnet);bonnet.position.set(0,.962,-.92)
 box(bonnet,0,-.055,-.57,1.42,.054,1.14,paint).rotation.x=-.13
 let motor=new T.Group();body.add(motor)
 box(motor,0,.96,-1.47,.76,.19,.64,black)
-for(let i=-1;i<=1;i++)box(motor,i*.19,1.065,-1.47,.11,.04,.48,kit[0]===2?red:chrome)
+if(kit[0]===11){for(let side of [-1,1]){box(motor,side*.245,1.09,-1.47,.24,.14,.81,red);for(let n=0;n<8;n++)box(motor,side*.245,1.175,-1.82+n*.1,.18,.035,.048,chrome);for(let d of [-.24,.24]){let turbo=new T.Mesh(new T.TorusGeometry(.09,.04,8,16),chrome);turbo.position.set(side*.49,1.09,-1.47+d);turbo.rotation.x=Math.PI/2;motor.add(turbo)}}}
+else for(let i=-1;i<=1;i++)box(motor,i*.19,1.065,-1.47,.11,.04,.48,kit[0]===2?red:chrome)
 for(let a of [-1,1]){
 box(body,a*.84,.38,0,.11,.095,2.1,black)
 box(body,a*.913,.703,-.03,.014,.014,2.07,chrome)
@@ -740,7 +774,7 @@ box(body,0,.41,-2.23,.43,.1,.02,chrome)
 for(let w of tires){
 let a=Math.sign(w.pivot.position.x)
 w.pivot.visible=removed!==1
-for(let i=0;i<8;i++){let t=i*Math.PI/4;box(w.pivot,a*.116,.11*Math.cos(t),.11*Math.sin(t),.023,.15,.035,chrome).rotation.x=t}
+for(let i=0;i<8;i++){let t=i*Math.PI/4;box(w.pivot,a*.116,.11*Math.cos(t),.11*Math.sin(t),.023,.15,.035,rimFinishes[kit[14]]).rotation.x=t}
 if(removed!==2)box(w.pivot,a*.113,0,.13,.025,.17,.055,[steel,gold,red][kit[2]])
 }
 for(let i=-6;i<=6;i++){
@@ -806,14 +840,16 @@ releaseBay=()=>{observer.disconnect();cancelAnimationFrame(raf)}
 function workshop(){
 tune()
 for(let id of ["resume","driveNow","town","jobs"])if($(id))$(id).disabled=removed>=0;let name=garageVehicles[selectedTruck][0],classic=selectedTruck>3,hatch=selectedTruck===0
-$('homePage').innerHTML='<div class="bay">'+(removed>=0?'<p>Снято · '+parts[removed][0]+'. Установи деталь для выезда.</p>':'')+'<small>3D ГАРАЖ　 /　 0'+(selectedTruck+1)+'</small><h3>'+name+'</h3><div class="work"><div class="rack">'+parts.map(([p,opts],i)=>'<button data-part="'+i+'" class="'+(activePart===i?'on':'')+'">'+p+'<br><small>'+opts[kit[i]]+'</small></button>').join('')+'</div><div><canvas id="studio" style="width:100%;aspect-ratio:1.55;touch-action:none;cursor:grab;border-radius:16px"></canvas><center><button id="hoodBtn">'+(hood?'Закрыть капот':'Открыть капот')+'</button> <button id="turnBtn">Повернуть ↻</button></center><center>'+colors.map((v,i)=>'<button aria-label="Цвет '+(i+1)+'" data-paint="'+i+'" style="background:'+v+';border-radius:50%;margin:4px;border:2px solid '+(kit[6]===i?'white':'transparent')+'"></button>').join('')+'</center></div><div class="rack"><small>'+parts[activePart][0].toUpperCase()+'</small>'+parts[activePart][1].map((p,i)=>'<button data-fit="'+i+'" class="'+(kit[activePart]===i?'on':'')+'">'+p+(kit[activePart]===i?' ✓':'')+'</button>').join('')+'<button id="removePart">'+(removed<0?'Снять деталь':'Вернуть · '+parts[removed][0])+'</button><button id="stock">Заводская сборка</button></div></div><nav><strong>'+power+' л.с.　 '+Math.round(torqueMax)+' Н·м　 '+weight+' кг</strong><button id="swap">Сменить машину</button><button class="go" id="driveNow">На трассу →</button><button id="town">Казань · тест</button></nav></div>'
-showroom();$('driveNow').disabled=$('town').disabled=removed>=0;$('homePage').onclick=e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
+$('homePage').innerHTML='<div class="bay">'+(removed>=0?'<p>Снято · '+parts[removed][0]+'. Установи деталь для выезда.</p>':'')+'<small>МАСТЕРСКАЯ　 /　 0'+(selectedTruck+1)+'</small><h3>'+name+'</h3><div class="spec">'+engines[kit[0]][0]+'　·　'+limits.length+' передач　·　'+parts[15][1][driveMode]+' привод　·　'+power+' л.с.</div><div class="work"><div class="rack">'+parts.map(([p,opts],i)=>'<button data-part="'+i+'" class="'+(activePart===i?'on':'')+'">'+p+'<br><small>'+opts[kit[i]]+'</small></button>').join('')+'</div><div><canvas id="studio" style="width:100%;aspect-ratio:1.55;touch-action:none;cursor:grab;border-radius:16px"></canvas><center><button id="hoodBtn">'+(hood?'Закрыть капот':'Открыть капот')+'</button> <button id="turnBtn">Повернуть ↻</button></center><center>'+colors.map((v,i)=>'<button aria-label="Цвет '+(i+1)+'" data-paint="'+i+'" style="background:'+v+';border-radius:50%;margin:4px;border:2px solid '+(kit[6]===i?'white':'transparent')+'"></button>').join('')+'</center></div><div class="rack"><small>'+parts[activePart][0].toUpperCase()+'</small>'+(activePart===0?'<span class="tip">V16 ставит 10 передач, полный привод и сбрасывает тюнинг мотора.</span>':'')+parts[activePart][1].map((p,i)=>'<button data-fit="'+i+'" class="'+(kit[activePart]===i?'on':'')+'">'+p+(kit[activePart]===i?' ✓':'')+'</button>').join('')+(activePart===6?'':'<button id="removePart">'+(removed<0?'Снять деталь':'Вернуть · '+parts[removed][0])+'</button>')+'<button id="stock">Заводская сборка</button></div></div><nav><strong>'+power+' л.с.　 '+Math.round(torqueMax)+' Н·м　 '+weight+' кг</strong><button id="swap">Сменить машину</button><button class="go" id="driveNow">На трассу →</button><button id="straight">Прямая · 0–100</button><button id="town">Казань · тест</button></nav></div>'
+let rails=$('homePage').querySelectorAll('.rack');rails[0].scrollTop=Math.max(0,activePart*62-120);rails[1].scrollTop=Math.max(0,kit[activePart]*48-140)
+showroom();$('straight').disabled=$('driveNow').disabled=$('town').disabled=removed>=0;$('homePage').onclick=e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
 if(b.id==='removePart'){removed=removed<0?activePart:-1;reset();return workshop()}
 if(b.id==='swap')return $('garageTab').click()
-if(removed>=0&&["driveNow","town"].includes(b.id))return;if(b.id==='driveNow')return $('free').click()
+if(removed>=0&&["driveNow","town"].includes(b.id))return;if(b.id==='straight'&&removed<0){$('free').click();z=0;sprint=true;trackCell=Infinity;return}
+if(b.id==='driveNow')return $('free').click()
 if(b.id==='town')return realButton.click()
 if(d.part!=null){if(removed<0){activePart=+d.part;hood=activePart===0}}
-else{if(d.fit!=null||b.id==="stock")removed=-1;if(d.fit!=null)kit[activePart]=+d.fit;if(d.paint!=null)kit[6]=+d.paint;if(b.id==='stock')builds[selectedTruck]=[0,0,0,0,0,0,selectedTruck];reset()}
+else{if(d.fit!=null||b.id==="stock")removed=-1;if(d.fit!=null){kit[activePart]=+d.fit;if(activePart===0&&+d.fit===11){kit[3]=6;kit[15]=1;kit[8]=kit[5]=kit[7]=kit[9]=0;hood=true}};if(d.paint!=null)kit[6]=+d.paint;if(b.id==='stock')builds[selectedTruck]=[0,0,0,0,0,0,selectedTruck];reset()}
 workshop()}
 }
 function garageDraw(){ $('garageGrid').innerHTML='';garageVehicles.forEach(([name,desc,color],i)=>{let b=document.createElement('button');b.className='vehicle'+(i===selectedTruck?' active':'');let hex='#'+color.toString(16).padStart(6,'0');b.innerHTML='<svg viewBox="0 0 220 100"><ellipse cx="110" cy="85" rx="98" ry="9" fill="#0005"/><path d="M12 67V37L27 17H78V70H210V80H12Z" fill="'+hex+'"/><path d="M30 23H69V44H21Z" fill="#243b4d"/><path d="M84 25H205L192 67H91Z" fill="#7e8d99"/><path d="M92 34H195M96 45H192M100 56H189" stroke="#b6c1ca" stroke-width="3"/>'+[39,158,190].map(x=>'<circle cx="'+x+'" cy="77" r="15" fill="#10151b"/><circle cx="'+x+'" cy="77" r="7" fill="#9ba9b2"/>').join('')+'</svg><strong>'+name+'</strong><p>'+desc+'</p><small>'+(i===selectedTruck?'ВЫБРАН':'ВЫБРАТЬ')+'</small>';if(true)b.innerHTML='<svg viewBox="0 0 220 100"><ellipse cx="110" cy="85" rx="98" ry="9" fill="#0005"/><path d="M12 70L24 48L64 42L88 20H147L177 46L208 53V78H12Z" fill="'+hex+'"/><path d="M72 42L92 25H119V42Z M124 25H144L165 42H124Z" fill="#172f40"/><path d="M15 61H33M191 62H206" stroke="#f8e9ae" stroke-width="7"/>'+[51,172].map(xx=>'<circle cx="'+xx+'" cy="77" r="16" fill="#0b1014"/><circle cx="'+xx+'" cy="77" r="8" fill="#a2afb9"/>').join('')+'</svg><strong>'+name+'</strong><p>'+desc+'</p><small>'+(i===selectedTruck?'ВЫБРАН':'ВЫБРАТЬ')+'</small>';b.onclick=()=>{selectedTruck=i;removed=-1;reset();try{localStorage.sportVehicle=i}catch{}garageDraw();workshop();page('homePage')};$('garageGrid').append(b)});isCar=true;selectModel();carBody.color.setHex(garageVehicles[selectedTruck][2]);orange.color.setHex(garageVehicles[selectedTruck][2]);view=1;tune()}
