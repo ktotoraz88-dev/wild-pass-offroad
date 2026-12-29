@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Берёзовый тракт — Дороги России</title><style>body{margin:0;background:#17232c;color:white;font:16px system-ui;overflow:hidden}canvas{display:block}#hud{position:absolute;top:16px;left:16px;background:#111d;padding:18px;border-radius:12px;white-space:pre-line;font-variant-numeric:tabular-nums}#help{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#111d;padding:12px;border-radius:8px}#err{position:absolute;top:40%;left:10%}</style><div id="hud">Загрузка 3D…</div><div id="help">W газ · S тормоз · A/D передачи · M авто · мышь руль · C камера · R сброс</div><div id="err"></div><style>
 body{background:#102029}#hud,#help,button,select{background:#101d29ed;color:#f6fafc;border:1px solid #ffffff24;border-radius:10px;font:600 14px system-ui;padding:12px}#help{width:max-content;max-width:90vw;pointer-events:none}#hud{line-height:1.75}button,select{cursor:pointer}button:hover,.go{background:#ffad44;color:#101920}dialog{border:1px solid #ffffff29;background:#0d1925f7;color:white;width:min(760px,88vw);padding:22px;border-radius:20px;box-shadow:0 24px 80px #0006}dialog::backdrop{background:#08152860}h2{margin:0 0 12px;letter-spacing:2px}small,b{color:#ffb34e}nav,label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}label{justify-content:space-between}#map{aspect-ratio:3;position:relative;overflow:hidden;border-radius:10px;background:#243947}#map img{position:absolute;width:33.34%;height:100%;opacity:.65;filter:invert(1) hue-rotate(180deg) saturate(.5)}svg{position:absolute;width:100%;height:100%;inset:0}circle{cursor:pointer}text{pointer-events:none;fill:white;font:bold 13px system-ui;stroke:#12202e;stroke-width:3;paint-order:stroke}#menu{position:absolute;right:12px;top:12px}#touch{display:none}@media(pointer:coarse){#help{display:none}#touch{display:flex;position:absolute;bottom:10px;width:100%;justify-content:space-around;touch-action:none;user-select:none}#touch button{padding:18px}}
 </style><style>#effects{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#hud,#menu,#touch,#help{z-index:2}#help{left:16px;transform:none;font-size:12px}@media(max-width:980px){#help{display:none}}#hud{font-size:13px;border-left:3px solid #ffac40}</style><canvas id="effects"></canvas><button id="menu">☰ Меню</button><div id="touch"></div>
-<style>#panel{box-sizing:border-box;width:min(1100px,96vw);max-height:92vh;padding:28px;background:linear-gradient(135deg,#182b3d,#0a121d 70%);overflow:auto}#panel h2{font-size:clamp(24px,4vw,42px);letter-spacing:-1px}#panel nav button{flex:1;min-width:100px}#garageGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}.vehicle{background:linear-gradient(145deg,#344b60,#162333);border:1px solid #ffffff25;border-radius:16px;padding:18px;text-align:left}.vehicle.active{border:2px solid #ffad44}.vehicle svg{position:static;width:100%;height:auto}.vehicle strong{display:block;font-size:19px;margin:8px 0}.vehicle p{color:#c0cfda;font-size:13px}.hero{padding:24px;border-radius:16px;background:linear-gradient(110deg,#29465b,#152331);margin:16px 0}.hero h3{font-size:28px;margin:8px 0}.hero p{color:#bdcbd5}#panel [hidden]{display:none!important}</style><style>#panel{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;padding:clamp(20px,4vw,70px);background:radial-gradient(ellipse at 85% 15%,#34584955,transparent 55%),#0d141b}#panel h2{font-size:clamp(32px,5vw,68px);font-weight:850}#panel nav{max-width:1100px}.hero{max-width:1000px;min-height:180px;padding:36px;border:1px solid #ffffff19;background:linear-gradient(125deg,#2c4d48,#15202d)}.hero h3{font-size:clamp(32px,5vw,58px)}.vehicle{transition:transform .2s,background .2s}.vehicle:hover{transform:translateY(-4px)}#garageGrid{max-width:1160px}#homePage{max-width:1100px}#settings{max-width:720px}#routes{max-width:1000px}#buildLabel{position:fixed;right:15px;bottom:15px;font:11px system-ui;color:#bdcbd5}body:has(#panel[open]) #hud,body:has(#panel[open]) #help,body:has(#panel[open]) #touch,body:has(#panel[open]) #effects{visibility:hidden}.bay{margin-top:20px;padding:24px;border-radius:20px;background:linear-gradient(180deg,#1d2933,#0d141b 64%,#303b42 65%,#12191f)}.work{display:grid;grid-template-columns:19% 1fr 21%;align-items:center;gap:12px}.rack{display:grid;gap:6px}.rack button{text-align:left}.rack small,.bay small{color:#80e7cb}.rack .on{border-color:#72e8c5;background:#20403c;color:white}.rack button:hover small{color:inherit}.bay h3{margin:4px 0;font:italic 900 38px system-ui}#panel{padding:2vw 5vw}#panel h2{font-size:30px}#panel nav,#homePage{max-width:none}.go{background:#83ebc7}@media(max-width:760px){.work{display:flex;flex-direction:column}.work>div{width:100%}.work>div:nth-child(2){order:-1}.rack{grid-template-columns:1fr 1fr}.bay{padding:12px}} </style><div id="buildLabel">БЕРЁЗОВЫЙ ТРАКТ · 6 SPEED</div><dialog id="panel"><small>БЕРЁЗОВЫЙ ТРАКТ　 /　 ЛЕГКОВЫЕ</small><h2>Берёзовый тракт</h2>
+<style>#panel{box-sizing:border-box;width:min(1100px,96vw);max-height:92vh;padding:28px;background:linear-gradient(135deg,#182b3d,#0a121d 70%);overflow:auto}#panel h2{font-size:clamp(24px,4vw,42px);letter-spacing:-1px}#panel nav button{flex:1;min-width:100px}#garageGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}.vehicle{background:linear-gradient(145deg,#344b60,#162333);border:1px solid #ffffff25;border-radius:16px;padding:18px;text-align:left}.vehicle.active{border:2px solid #ffad44}.vehicle svg{position:static;width:100%;height:auto}.vehicle strong{display:block;font-size:19px;margin:8px 0}.vehicle p{color:#c0cfda;font-size:13px}.hero{padding:24px;border-radius:16px;background:linear-gradient(110deg,#29465b,#152331);margin:16px 0}.hero h3{font-size:28px;margin:8px 0}.hero p{color:#bdcbd5}#panel [hidden]{display:none!important}</style><style>#panel{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;padding:clamp(20px,4vw,70px);background:radial-gradient(ellipse at 85% 15%,#34584955,transparent 55%),#0d141b}#panel h2{font-size:clamp(32px,5vw,68px);font-weight:850}#panel nav{max-width:1100px}.hero{max-width:1000px;min-height:180px;padding:36px;border:1px solid #ffffff19;background:linear-gradient(125deg,#2c4d48,#15202d)}.hero h3{font-size:clamp(32px,5vw,58px)}.vehicle{transition:transform .2s,background .2s}.vehicle:hover{transform:translateY(-4px)}#garageGrid{max-width:1160px}#homePage{max-width:1100px}#settings{max-width:720px}#routes{max-width:1000px}#buildLabel{position:fixed;right:15px;bottom:15px;font:11px system-ui;color:#bdcbd5}body:has(#panel[open]) #hud,body:has(#panel[open]) #help,body:has(#panel[open]) #touch,body:has(#panel[open]) #effects{visibility:hidden}.bay{margin-top:20px;padding:24px;border-radius:20px;background:linear-gradient(180deg,#1d2933,#0d141b 64%,#303b42 65%,#12191f)}.work{display:grid;grid-template-columns:19% 1fr 21%;align-items:center;gap:12px}.rack{display:grid;gap:6px}.rack button{text-align:left}.rack small,.bay small{color:#80e7cb}.rack .on{border-color:#72e8c5;background:#20403c;color:white}.rack button:hover small{color:inherit}.bay h3{margin:4px 0;font:italic 900 38px system-ui}#panel{padding:2vw 5vw}#panel h2{font-size:30px}#panel nav,#homePage{max-width:none}.go{background:#83ebc7}@media(max-width:760px){.work{display:flex;flex-direction:column}.work>div{width:100%}.work>div:nth-child(2){order:-1}.rack{grid-template-columns:1fr 1fr}.bay{padding:12px}} </style><div id="buildLabel">БЕРЁЗОВЫЙ ТРАКТ · ТИХАЯ ТРАССА</div><dialog id="panel"><small>БЕРЁЗОВЫЙ ТРАКТ　 /　 ЛЕГКОВЫЕ</small><h2>Берёзовый тракт</h2>
 <nav><button id="home">Мастерская</button><button id="resume" class="go">Продолжить</button><button id="garageTab">Машины</button><button id="jobs">Маршруты и карта</button><button id="prefs">Настройки</button></nav>
 <section id="homePage"><div class="hero"><small>КАРЬЕРА ВОДИТЕЛЯ</small><h3>Берёзовый тракт</h3><p>Езда из салона · встречный поток · лето, осень и зима · день и ночь</p><button id="startDrive" class="go">На берёзовую трассу</button> <button id="startKazan">Казань · тест улиц</button></div><p id="currentTruck"></p></section><section id="garagePage" hidden><small>ГАРАЖ / 6 АВТОМОБИЛЕЙ</small><div id="garageGrid"></div><p>Выбери легковой автомобиль. Модели стилизованы.</p></section><section id="routes" hidden><div id="map"></div><small>Игровые маршруты 1:100 · <a style="color:white" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></small>
 <label>Откуда<select id="from"></select>Куда<select id="to"></select></label>
@@ -36,20 +36,22 @@ for(let i=0;i<pts.length;i++){let p=pts[i],q=pts[(i+1)%pts.length],dp=depth(p),d
 if(clipped.length>=3)poly(col,clipped.map(p=>proj(...p)))
 }
 let haze=c.createLinearGradient(0,hy,0,h);haze.addColorStop(0,'#c9d4c345');haze.addColorStop(.3,'#9baf8d18');haze.addColorStop(1,'#17231820');c.fillStyle=haze;c.fillRect(0,hy,w,h-hy)
+if(!night&&!weather){let sunGlow=c.createRadialGradient(w*.74,h*.25,1,w*.74,h*.25,w*.22);sunGlow.addColorStop(0,'#fff9d6');sunGlow.addColorStop(.06,'#ffecb49a');sunGlow.addColorStop(1,'#ffd68800');c.fillStyle=sunGlow;c.fillRect(0,0,w,hy)}
 let base=Math.floor(z/6)*6+40
 for(let n=100;n>=0;n--){let za=base-n*6,zb=za-6
 if(za>camZ+15)continue
 roadPoly(season===2?'#b4c0bb':'#817e6b',za,zb,-4.15,4.15)
 roadPoly(season===2?'#d4dfe3':weather===1?'#303b43':'#51565a',za,zb,-3.5,3.5)
 for(let lane of [-2.4,-1,1,2.4])roadPoly(season===2?'#aabac4aa':weather===1?'#17232e65':'#23262b38',za,zb,lane-.16,lane+.16,.012)
-if(n%5===0)roadPoly('#ffffff12',za,za-.06,-3.3,3.3,.015)
+if(Math.floor(za/6)%5===0)roadPoly('#ffffff12',za,za-.06,-3.3,3.3,.015)
 for(let off of [-3.4,3.26])roadPoly('#e7e8df',za,zb,off,off+.14,.02)
-if(n%3===0)roadPoly('#f1ece0',za,zb,-.08,.08,.03)
+if(Math.floor(za/6)%3===0)roadPoly('#f1ece0',za,zb,-.08,.08,.03)
 for(let side of [-1,1]){
-let off=side*(11+Math.abs(Math.sin(za*.31+side))*9),height=6+Math.abs(Math.sin(za*.19))*3
+if(Math.floor(za/6)%4===0){let a=rp(za,side*4.25),b=rp(za,side*4.25,.95);if(a&&b){let u=a[1]-b[1];c.fillStyle='#e6e9df';c.fillRect(a[0],b[1],u*.15,u);c.fillStyle='#1b2631';c.fillRect(a[0],b[1]+u*.12,u*.15,u*.25);c.fillStyle=side>0?'#fa6744':'#fff';c.fillRect(a[0],b[1]+u*.16,u*.15,u*.08)}}
+let off=side*(8+Math.abs(Math.sin(za*.31+side))*9),height=6+Math.abs(Math.sin(za*.19))*3
 let root=rp(za,off),top=rp(za,off,height)
 if(!root||!top)continue
-let size=Math.abs(root[1]-top[1]),tx=root[0],ty=root[1],width=size*.57
+let size=Math.abs(root[1]-top[1]),tx=root[0],ty=root[1],width=size*.57;c.fillStyle="#18261933";c.beginPath();c.ellipse(tx-width*.23,ty,width*.65,width*.09,0,0,7);c.fill()
 c.drawImage(treeSprite(season,Math.abs(Math.floor(za/6))%4),tx-width/2,ty-size,width,size)
 }}
 if(night){let light=c.createRadialGradient(w*.5,h*.51,0,w*.5,h*.51,w*.47);light.addColorStop(0,'#ffe7ad15');light.addColorStop(.46,'#03102599');light.addColorStop(1,'#020818ef');c.fillStyle=light;c.fillRect(0,0,w,h)}
@@ -76,7 +78,18 @@ poly(col,[cp(-.75,.4,end),cp(.75,.4,end),cp(.75,.72,end),cp(-.75,.72,end)])
 for(let side of [-1,1])poly(t.lane<0?'#fff0bd':'#f04c37',[cp(side*.4,.55,end),cp(side*.73,.55,end),cp(side*.73,.69,end),cp(side*.4,.69,end)])
 }
 }
-if(view!==1){let sx=w/2,sy=h*.88,r=Math.min(w*.12,h*.18);poly(isCar?'#697f92':'#c95b19',[[sx-r,sy],[sx-r*.83,sy-r],[sx+r*.83,sy-r],[sx+r,sy]]);c.fillStyle='#202e38';c.fillRect(sx-r*.7,sy-r*.75,r*1.4,r*.38)}
+if(view!==1){
+c.save();c.translate(w/2,h*.785);let k=Math.min(w/1040,h/640)*(view===2?.65:1);c.scale(k,k);c.rotate(-roll)
+let paint=colors[kit[6]],g=c.createLinearGradient(0,-102,0,20);g.addColorStop(0,'#e7ebee');g.addColorStop(.21,paint);g.addColorStop(.63,paint);g.addColorStop(1,'#151921')
+function panelShape(col,p){c.fillStyle=col;c.beginPath();for(let [x1,y1] of p)c.lineTo(x1,y1);c.closePath();c.fill()}
+c.fillStyle='#0007';c.beginPath();c.ellipse(0,14,103,20,0,0,7);c.fill()
+for(let i of [-1,1]){c.fillStyle='#101317';c.fillRect(i*70-12,-26,24,51);c.fillStyle=paint;c.fillRect(i*91-9,-67,18,10)}
+panelShape(g,[[-86,2],[-87,-46],[-62,-94],[-49,-101],[49,-101],[62,-94],[87,-46],[86,2],[70,12],[-70,12]])
+panelShape('#192a37',[[-69,-54],[-54,-89],[54,-89],[69,-54]])
+panelShape('#91a9b555',[[-65,-57],[-53,-88],[49,-88],[-22,-57]])
+c.fillStyle='#252930';c.fillRect(-82,-12,164,14)
+for(let i of [-1,1]){c.fillStyle=pressure>.03?'#ff3820':'#911e24';c.fillRect(i*59-22,-42,44,16);c.fillStyle='#ffae82';c.fillRect(i*59-19,-39,38,3)}
+c.fillStyle='#ecede7';c.fillRect(-24,-29,48,13);c.fillStyle='#18202a';c.textAlign='center';c.font='bold 10px monospace';c.fillText('В 116 РТ',0,-19);c.fillStyle='#eee';c.font='bold 8px system-ui';c.fillText(garageVehicles[selectedTruck][0],0,-39);c.restore()}
 }
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);scene.add(new T.HemisphereLight(0xe4f3ff,0x59613d,2));const sun=new T.DirectionalLight(0xffe6c1,2.4);sun.position.set(-50,90,30);scene.add(sun);
 const mat=(color)=>new T.MeshStandardMaterial({color});const asphalt=mat(0x42464a),grass=mat(0x687d42),white=mat(0xe5e5db),rubber=mat(0x202020),steel=mat(0x777e84),orange=mat(0xc95b19),glass=mat(0x263e50);function box(parent,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
@@ -113,14 +126,15 @@ let traction=Math.min(drive,available)*(1-wheelSpin*(diffLock?.12:.35))
 engineBrake=(!gas&&raw>900?ratio*(isCar?35:450)/mass:0)
 let ax=traction-pressure*Math.min([9.1,10.6,12][kit[2]],maxGrip*.99)
 ax=clamp(ax,-maxGrip*.96,maxGrip*.96)
-let resistance=.135+.405/weight*speed*speed+engineBrake
+let shoulder=!realWorld&&Math.abs(x)>2.65?clamp((Math.abs(x)-2.65)/.85,0,1):0
+let resistance=.135+shoulder*(.6+.035*speed)+.405/weight*speed*speed+engineBrake
 let acc=ax-resistance
 speed=clamp(speed+acc*dt,0,250/3.6)
-let lateralGrip=Math.sqrt(Math.max(.02,maxGrip**2-ax**2))
-let maxSteer=.59/(1+.014*speed**2)
+let lateralGrip=(1-.38*shoulder)*Math.sqrt(Math.max(.02,maxGrip**2-ax**2))
+let maxSteer=.61/(1+.019*speed**2)
 let curvature=realWorld?0:roadBend(z),wheelbase=isCar?2.65:4.3
-let feed=assist?Math.atan((curvature*speed-heading*.7-(x-1.7)*.025)*wheelbase/Math.max(4,speed))*(1-Math.abs(clamp(input,-1,1))):0
-steer+=(clamp(feed+clamp(input,-1,1)*maxSteer,-.85,.85)-steer)*(1-Math.exp(-dt*[7,10,14][kit[4]]))
+let feed=assist&&!realWorld?Math.atan((curvature*speed-heading*1.35)*wheelbase/Math.max(4,speed))*(1-Math.abs(clamp(input,-1,1))):0
+steer+=(clamp(feed+clamp(input,-1,1)*(.53+.47*Math.abs(input))*maxSteer,-.85,.85)-steer)*(1-Math.exp(-dt*[7,10,14][kit[4]]))
 let desired=speed*Math.tan(steer)/wheelbase
 let actual=clamp(desired,-lateralGrip/Math.max(1,speed),lateralGrip/Math.max(1,speed))
 yaw+=(actual-yaw)*(1-Math.exp(-dt*(14+10*mu)))
@@ -172,8 +186,8 @@ function reset(){speed=heading=slip=yaw=target=steer=pressure=boost=shift=roll=p
 panel.oncancel=e=>{if(removed>=0)e.preventDefault()};function pause(){keys.clear();target=0;preview();page('homePage');if(!panel.open)panel.showModal()}
 $('menu').onclick=pause
 $('resume').onclick=()=>panel.close()
-$('take').onclick=()=>{job=preview();notice='';travel=0;reset();panel.close()}
-$('free').onclick=()=>{job=null;notice='';travel=0;reset();panel.close()}
+$('take').onclick=()=>{job=preview();notice='';travel=0;reset();clearRoad();panel.close()}
+$('free').onclick=()=>{job=null;notice='';travel=0;reset();clearRoad();panel.close()}
 function settings(){
 renderer.setPixelRatio($('quality').selectedIndex?1:Math.min(devicePixelRatio,1.7))
 renderer.shadowMap.enabled=!$('quality').selectedIndex
@@ -244,7 +258,7 @@ const surface=document.createElement('canvas');surface.width=512;surface.height=
 let tex=new T.CanvasTexture(surface);tex.wrapT=T.RepeatWrapping;tex.repeat.y=4;tex.anisotropy=4;asphalt.map=tex
 function environment(mode){
 if(environment.prev===mode)return;environment.prev=mode;let sky=skyDome.material.uniforms
-sky.top.value.set([0x2474bc,0x405266,0x8295a8][mode]);sky.low.value.copy(scene.fog.color);sky.shine.value=mode?0:1
+sky.top.value.set([0x447cb5,0x405266,0x8295a8][mode]);sky.low.value.copy(scene.fog.color);sky.shine.value=mode?0:1
 sun.intensity=mode?1.1:2.55;scene.fog.density=[.004,.008,.011][mode]
 forestMat.color.set(mode===2?0xa2bbbb:0x264f42)
 hills.material.color.set(mode===2?0xe2ebf5:0x526c70)
@@ -412,7 +426,7 @@ function atmosphere(){
 season=$('season').selectedIndex;night=!!$('daylight').selectedIndex;wipers=!$('wiper').selectedIndex
 settings()
 forestMat.color.setHex(seasonColors[season]);leafMat.color.setHex(seasonColors[season])
-grass.color.setHex(season===2?0xe2e8eb:season===1?0x9b794b:0x708849)
+grass.color.setHex(season===2?0xe2e8eb:season===1?0x9b794b:0x587743)
 if(season===2){asphalt.color.setHex(0xb7c5ce)}
 if(night){scene.background.setHex(0x101a2b);scene.fog.color.setHex(0x101a2b);scene.fog.density=.013;sun.intensity=.08;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.28});skyDome.visible=false}
 else{scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=2});skyDome.visible=true;sun.intensity=2.3}
@@ -459,7 +473,7 @@ let wheels=[]
 for(let sx of [-.88,.88])for(let sz of [-1.34,1.3]){
 let pivot=new T.Group();pivot.position.set(sx,.32,sz);parent.add(pivot)
 let tire=new T.Mesh(new T.CylinderGeometry(.32,.32,.2,16),rubber);tire.rotation.z=Math.PI/2;pivot.add(tire)
-let hub=new T.Mesh(new T.CylinderGeometry(.19,.19,.215,12),steel);hub.rotation.z=Math.PI/2;pivot.add(hub)
+let hub=new T.Mesh(new T.CylinderGeometry(.19,.19,.215,24),steel);hub.rotation.z=Math.PI/2;pivot.add(hub)
 wheels.push({pivot,tire,hub,front:sz<0})
 }
 return wheels
@@ -467,9 +481,9 @@ return wheels
 const traffic=[]
 const trafficPaint=[0xd4d8d6,0x3e6687,0x9f4b39,0x697683,0x282e35,0xb7aa8b].map(c=>mat(c))
 const prototypes=trafficPaint.map((m,i)=>{let g=new T.Group();buildCar(g,m,i%2);return g})
-for(let i=0;i<20;i++){
+for(let i=0;i<6;i++){
 let group=prototypes[i%prototypes.length].clone(true);scene.add(group)
-traffic.push({group,offset:i<12?50+i*74:110+(i-12)*116,lane:i<12?1.7:-1.7,velocity:i<12?16:21,color:['#d4d8d6','#3e6687','#9f4b39','#697683','#282e35','#b7aa8b'][i%6]})
+traffic.push({group,offset:Infinity,lane:1.7,velocity:16,color:['#d4d8d6','#3e6687','#9f4b39','#697683','#282e35','#b7aa8b'][i%6]})
 }
 const birches=new T.Group();scene.add(birches)
 const leafMat=mat(0x57834a),leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),leafMat,480);birches.add(leaves)
@@ -492,7 +506,9 @@ function dial(cx,cy,R,val,max,label){
 c.fillStyle='#091016';c.beginPath();c.arc(cx,cy,R,0,7);c.fill()
 c.strokeStyle=night?'#80dac2':'#aebcb1';c.lineWidth=2;c.stroke()
 c.fillStyle=night?'#8ce9c7':'#ddd';c.textAlign='center';c.font=Math.max(9,R*.18)+'px system-ui'
-let ticks=max===6?6:13;for(let i=0;i<=ticks;i++){let a=Math.PI*(.78+i*1.45/ticks),u=Math.cos(a),v=Math.sin(a);c.beginPath();c.moveTo(cx+u*R*.88,cy+v*R*.88);c.lineTo(cx+u*R*.76,cy+v*R*.76);c.stroke();c.fillText(String(Math.round(i*max/ticks)),cx+u*R*.6,cy+v*R*.6+3)}
+c.font='600 '+Math.max(8,R*(max===6?.16:.13))+'px system-ui'
+for(let j=0;j<=60;j++){let a=Math.PI*(.78+j*1.45/60);c.strokeStyle=max===6&&j>53?'#ff5740':'#b2c4cd88';c.lineWidth=1;c.beginPath();c.moveTo(cx+Math.cos(a)*R*.94,cy+Math.sin(a)*R*.94);c.lineTo(cx+Math.cos(a)*R*.89,cy+Math.sin(a)*R*.89);c.stroke()}
+c.strokeStyle=night?'#8ce9c7':'#ced8de';let ticks=max===6?6:13;for(let i=0;i<=ticks;i++){let a=Math.PI*(.78+i*1.45/ticks),u=Math.cos(a),v=Math.sin(a);c.beginPath();c.moveTo(cx+u*R*.88,cy+v*R*.88);c.lineTo(cx+u*R*.76,cy+v*R*.76);c.stroke();if(max===6||i%2===0)c.fillText(String(Math.round(i*max/ticks)),cx+u*R*.6,cy+v*R*.6+3)}
 let a=Math.PI*(.78+Math.min(1,val/max)*1.45);c.strokeStyle='#ff674f';c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R*.77,cy+Math.sin(a)*R*.77);c.stroke();c.fillText(label,cx,cy+R*.5)
 }
 let R=Math.min(w*.078,h*.091),y=h*.758
@@ -510,15 +526,29 @@ if(!realWorld)for(let t of traffic){if(t.offset>=-3||t.offset<-95)continue;let q
 if(wipers&&$('weather').selectedIndex){c.strokeStyle='#12191e';c.lineWidth=4;let swing=.25+.9*(.5+.5*Math.sin(now*.004));for(let start of [.18,.57]){c.beginPath();c.moveTo(w*start,h*.65);c.lineTo(w*start+w*.33*Math.cos(-swing),h*.65-h*.48*Math.sin(swing));c.stroke()}}
 if(collisionFlash>0){c.fillStyle='#df372a'+Math.round(Math.min(.35,collisionFlash)*255).toString(16).padStart(2,'0');c.fillRect(0,0,w,h)}
 }
+let nextMeet=360,serial=0
+function clearRoad(){
+nextMeet=travel+300+Math.random()*180
+for(let t of traffic){t.offset=Infinity;t.group.visible=false}
+}
+function populate(){
+if(travel<nextMeet||traffic.some(t=>t.offset>=-12&&t.offset<320))return
+let t=traffic[serial++%traffic.length],same=Math.random()<.48
+t.lane=same?1.7:-1.7;t.velocity=same?12+Math.random()*5:17+Math.random()*7
+t.offset=same?275:320
+nextMeet=travel+900+Math.random()*350
+}
 function roadLife(now,dt){
 let live=panel.open?0:dt
 lamps.visible=false;birches.visible=false;road.visible=false;forest.visible=false;track.visible=!realWorld
 for(let {light,side} of headlights){let a=heading+(realWorld?0:roadAngle(z)),px=realWorld?x:roadX(z)+x*Math.cos(roadAngle(z)),pz=realWorld?z:z+x*Math.sin(roadAngle(z));light.visible=night;light.position.set(px+Math.cos(a)*side,1.1,pz-Math.sin(a)*side);light.target.position.set(px+Math.sin(a)*80,0,pz-Math.cos(a)*80)}
+if(live&&!realWorld)populate()
 for(let car of traffic){
-car.group.visible=!realWorld
+car.group.visible=false;if(!Number.isFinite(car.offset))continue
 if(realWorld)continue
-car.offset+=(car.lane<0?-speed-car.velocity:car.velocity-speed)*live
-let loop=car.lane>0?888:928;if(car.offset>loop-145)car.offset-=loop;if(car.offset<-145)car.offset+=loop
+let previous=car.offset;car.offset+=(car.lane<0?-speed-car.velocity:car.velocity-speed)*live
+if(previous>=0&&car.offset<0)nextMeet=travel+650+Math.random()*330
+if(car.offset < -140||car.offset>550){car.offset=Infinity;continue}
 car.group.visible=Math.abs(car.offset)<240
 let cz=z-car.offset,ca=roadAngle(cz);car.group.position.set(roadX(cz)+car.lane*Math.cos(ca),0,cz+car.lane*Math.sin(ca));car.group.rotation.y=-(ca+(car.lane<0?Math.PI:0))
 if(Math.abs(car.offset)<(isCar?3.9:5.8)&&Math.abs(x-car.lane)<(1.82+2.05*Math.abs(Math.sin(heading)))&&live>0){if(car.lane>0&&car.offset>0){speed=Math.min(speed,car.velocity*.92);car.offset=4.05}else speed*=Math.exp(-live*12);collisionFlash=.4}
@@ -530,7 +560,7 @@ const carBody=mat(0x697f92),playerCar=new T.Group();scene.add(playerCar)
 let carWheels=buildCar(playerCar,carBody,0)
 function carFrame(){
 playerCar.visible=isCar&&view!==1;truck.visible=!isCar&&view!==1
-playerCar.position.copy(truck.position);playerCar.rotation.copy(truck.rotation)
+playerCar.position.copy(truck.position);playerCar.rotation.copy(truck.rotation);playerCar.position.y=.045+Math.min(speed/30,1)*.006*Math.sin(travel*1.7);playerCar.rotation.z+=roll*.18
 for(let w of carWheels){w.pivot.rotation.y=w.front?-steer:0;w.tire.rotation.x=w.hub.rotation.x=-travel/.32}
 }
 
@@ -603,9 +633,9 @@ let posts=new T.InstancedMesh(new T.BoxGeometry(1,1,1),white,100)
 let lamps2=new T.InstancedMesh(new T.BoxGeometry(1,1,1),steel,30)
 let random=n=>{let v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
 for(let i=0;i<count;i++){
-let zz=begin+i*(finish-begin)/count,side=i%2?1:-1,off=side*(11+random(i+cell*17)*43),xx=roadX(zz)+off,h=5+random(i*3+cell)*5
+let zz=begin+i*(finish-begin)/count,side=i%2?1:-1,off=side*(8+random(zz*13)*29),xx=roadX(zz)+off,h=5+random(zz*31)*5
 obj.position.set(xx,h/2,zz);obj.scale.set(h*.57,h,1)
-for(let j=0;j<2;j++){obj.rotation.set(0,Math.PI*j/2+random(i)*.6,0);obj.updateMatrix();trees[(i%4)+j*4].setMatrixAt(Math.floor(i/4),obj.matrix)}
+for(let j=0;j<2;j++){obj.rotation.set(0,Math.PI*j/2+random(zz)*.6,0);obj.updateMatrix();trees[(i%4)+j*4].setMatrixAt(Math.floor(i/4),obj.matrix)}
 obj.rotation.set(0,0,0)
 }
 for(let i=0;i<100;i++){
@@ -653,7 +683,7 @@ camera.position.copy(truck.position).addScaledVector(dir,view===1?(isCar?.6:3.5)
 camera.position.y=view===1?(isCar?1.18:2.96)+pitch*3:view===2?9:5.25
 camera.lookAt(truck.position.clone().addScaledVector(dir,view===1?55:7).add(new T.Vector3(0,view===1?(isCar?1.18:2):1.55,0)))
 $('hud').textContent=Math.round(speed*3.6)+' км/ч　'+gear+' / 6　'+['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedIndex]+'   /   '+(weight)/1000+' т　'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Пробег　'+(travel/1000).toFixed(1)+' км')
-skyDome.position.copy(camera.position);forest.position.z=road.position.z
+camera.rotateZ(view===1?roll*.24:0);sun.position.x=worldX-40;sun.target.position.x=worldX;skyDome.position.copy(camera.position);forest.position.z=road.position.z
 updateTreeSeason();roadLife(now,dt);carFrame();sound();overlay(dt,now);cockpitDraw(now,dt)
 renderer.render(scene,camera);requestAnimationFrame(frame)}
 
