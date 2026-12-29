@@ -14,7 +14,7 @@ let renderer
 try{renderer=new T.WebGLRenderer({antialias:true})}catch{
 renderer={domElement:canvas,setSize(w,h){canvas.width=w;canvas.height=h},setPixelRatio(){},shadowMap:{},render:drawRoad}}
 function drawRoad(){if(realWorld)return;
-const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,f=Math.min(w*.82,h*1.12),hy=h*.39
+const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,f=Math.min(w*.82,h*1.12)/(1+.32*clamp(speed/70,0,1)),hy=h*.39
 let weather=$('weather').selectedIndex,sky=c.createLinearGradient(0,0,0,hy)
 sky.addColorStop(0,night?'#081324':weather?'#46566a':'#517e9d')
 sky.addColorStop(1,night?'#24354c':weather?'#aab5bc':'#d9ddd0')
@@ -24,7 +24,7 @@ c.fillStyle=season===2?'#c4d2d7':season===1?'#807145':'#536b46';c.fillRect(0,hy,
 for(let j=0;j<3;j++){c.fillStyle=(season===2?['#b9cad7','#99aebf','#79949c']:['#9aaeb9','#748d91','#536e66'])[j];c.beginPath();c.moveTo(0,hy+3)
 for(let i=0;i<=100;i++){let u=i/100,p=u*24+j*5+z*.0005;c.lineTo(u*w,hy-h*(.042-j*.007+.012*Math.sin(p*.7)+.004*Math.sin(p*2)))}c.lineTo(w,hy+3);c.fill()}
 let ang=heading+roadAngle(z),camBack=view===1?0:view===2?15:9,camX=roadX(z)+x*Math.cos(roadAngle(z))-Math.sin(ang)*camBack,camZ=z+x*Math.sin(roadAngle(z))+Math.cos(ang)*camBack
-let eye=view===1?1.25+pitch*.85:view===2?7:4.5
+let eye=view===1?1.16+pitch*.85:view===2?7:4.5
 function proj(wx,wy,wz){let dx=wx-camX,dz=wz-camZ,depth=dx*Math.sin(ang)-dz*Math.cos(ang);if(depth<1)return null;return [w/2+(dx*Math.cos(ang)+dz*Math.sin(ang))*f/depth,hy+(eye-wy)*f/depth]}
 function poly(col,pts){if(pts.some(p=>!p))return;c.fillStyle=col;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fill()}
 function rp(z0,off,y=0){return proj(roadX(z0)+off*Math.sqrt(1+roadSlope(z0)**2),y,z0)}
@@ -45,7 +45,8 @@ roadPoly(season===2?'#d4dfe3':weather===1?'#303b43':'#51565a',za,zb,-3.5,3.5)
 for(let lane of [-2.4,-1,1,2.4])roadPoly(season===2?'#aabac4aa':weather===1?'#17232e65':'#23262b38',za,zb,lane-.16,lane+.16,.012)
 if(Math.floor(za/6)%5===0)roadPoly('#ffffff12',za,za-.06,-3.3,3.3,.015)
 for(let off of [-3.4,3.26])roadPoly('#e7e8df',za,zb,off,off+.14,.02)
-if(Math.floor(za/6)%3===0)roadPoly('#f1ece0',za,zb,-.08,.08,.03)
+for(let a of [-3.16,3.04])roadPoly('#f1edcf',za,za-.44,a,a+.12,.035)
+if(Math.floor(za/6)%2===0)roadPoly('#f1ece0',za,za-3,-.08,.08,.03)
 for(let side of [-1,1]){
 if(Math.floor(za/6)%4===0){let a=rp(za,side*4.25),b=rp(za,side*4.25,.95);if(a&&b){let u=a[1]-b[1];c.fillStyle='#e6e9df';c.fillRect(a[0],b[1],u*.15,u);c.fillStyle='#1b2631';c.fillRect(a[0],b[1]+u*.12,u*.15,u*.25);c.fillStyle=side>0?'#fa6744':'#fff';c.fillRect(a[0],b[1]+u*.16,u*.15,u*.08)}}
 let off=side*(8+Math.abs(Math.sin(za*.31+side))*9),height=6+Math.abs(Math.sin(za*.19))*3
@@ -99,6 +100,7 @@ const limits=[55,92,132,174,218,260]
 let cvLimit=58,cvSport=false
 const cvt=()=>kit[3]===7
 const gearLabel=()=>cvt()?(cvSport?'S':'D'):($('auto').selectedIndex?'M':'A')+gear
+let stopStart=0,stopPath=0,stopTime=0,stopDone=false
 let speed=0,x=1.7,z=0,heading=0,yaw=0,steer=0,gear=1,shift=0,rpm=850,boost=0,pressure=0,roll=0,pitch=0,travel=0,slip=0
 // Road coordinates are measured across the lane and along the world Z axis.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
@@ -140,13 +142,18 @@ let available=maxGrip*Math.min(drivenShare,Math.sqrt(1-reserve**2))
 wheelSpin+=(clamp((drive-available)/Math.max(1,available),0,1)-wheelSpin)*(1-Math.exp(-dt*9))
 let traction=Math.min(drive,available/(1+.000052*speed**2))*(1-wheelSpin*(assist?.012:diffLock?.12:.35))
 engineBrake=(!gas&&raw>900?ratio*(isCar?35:450)/mass:0)
-maxGrip*=1+pressure*([.07,.15,.19,.17,.22][kit[2]])
-let ax=traction-pressure*Math.min([11,13,15,14,17][kit[2]],maxGrip*.99)
+maxGrip*=1+pressure*([.19,.3,.38,.35,.44][kit[2]]+clamp(speed/66,0,1)*.19)*(mu<.3?.5:1)
+let ax=traction-pressure*Math.min([13,16,19,17,21][kit[2]],maxGrip*.99)
 ax=clamp(ax,-maxGrip*.96,maxGrip*.96)
 let shoulder=!realWorld&&Math.abs(x)>2.65?clamp((Math.abs(x)-2.65)/.85,0,1):0
 let resistance=.135+shoulder*(.6+.035*speed)+(.442+.035*kit[12]+.15*clamp((speed-45)/55,0,1))/weight*speed*speed+engineBrake
 let acc=ax-resistance
+let before=speed
 speed=clamp(speed+acc*dt,0,limits.at(-1)/3.6)
+if(brake&&before>0){
+ if(!stopStart&&before>5){stopStart=Math.round(before*3.6);stopPath=stopTime=0}
+ if(stopStart){stopPath+=(speed+before)*dt*.5;stopTime+=dt;if(!speed)stopDone=true}
+}else if(gas||(!brake&&!stopDone)){stopStart=0;stopDone=false}
 if(sprint&&(gas||clockRun)){clockRun+=dt;if(!hundred&&speed*3.6>=100)hundred=clockRun}
 let lateralGrip=(1-.38*shoulder)*Math.sqrt(Math.max(.02,maxGrip**2-ax**2))
 let maxSteer=Math.atan(wheelbase*12/(speed*speed+44))
@@ -201,7 +208,7 @@ $('map').onclick=e=>{if(e.target.dataset.i){$('to').value=e.target.dataset.i;pre
 $('routes').onchange=preview
 $('jobs').onclick=()=>{$('settings').hidden=true;$('routes').hidden=false}
 $('prefs').onclick=()=>{$('settings').hidden=false;$('routes').hidden=true}
-function reset(){cvLimit=limits[0];hundred=clockRun=0;speed=heading=slip=yaw=target=steer=pressure=boost=shift=roll=pitch=wheelSpin=0;rpm=850;x=1.7;gear=1}
+function reset(){stopStart=stopPath=stopTime=0;stopDone=false;cvLimit=limits[0];hundred=clockRun=0;speed=heading=slip=yaw=target=steer=pressure=boost=shift=roll=pitch=wheelSpin=0;rpm=850;x=1.7;gear=1}
 panel.oncancel=e=>{if(removed>=0)e.preventDefault()};function pause(){workshop();keys.clear();target=0;preview();page('homePage');if(!panel.open)panel.showModal()}
 $('menu').onclick=pause
 $('resume').onclick=()=>panel.close()
@@ -394,7 +401,7 @@ if(spawn){reset();x=-282;z=649;heading=Math.atan2(71,90);view=1}
 worldReady=true
 }
 function townDraw(c,w,h){
-let sn=Math.sin(heading),cs=Math.cos(heading),f=Math.min(w*.81,h*1.1),hy=h*.39,eye=view===1?1.4:view===2?10:5,back=view===1?0:view===2?15:9
+let sn=Math.sin(heading),cs=Math.cos(heading),f=Math.min(w*.81,h*1.1)/(1+.32*clamp(speed/70,0,1)),hy=h*.39,eye=view===1?1.4:view===2?10:5,back=view===1?0:view===2?15:9
 let sky=c.createLinearGradient(0,0,0,hy);sky.addColorStop(0,night?'#07101f':'#729fc7');sky.addColorStop(1,night?'#28364a':'#d6e0e7');c.fillStyle=sky;c.fillRect(0,0,w,h);c.fillStyle=night?'#162129':season===2?'#e1e6e9':'#869879';c.fillRect(0,hy,w,h)
 function face(points,color){
 let p=points.map(([a,b,y])=>[(a-x)*cs+(b-z)*sn,(a-x)*sn-(b-z)*cs+back,y]),v=[]
@@ -535,26 +542,47 @@ let vinyl=c.createLinearGradient(0,h*.59,0,h);vinyl.addColorStop(0,night?'#11182
 c.fillStyle=night?'#11151a':'#777b77';c.beginPath();c.moveTo(0,0);c.lineTo(w*.026,0);c.lineTo(w*.09,h*.66);c.lineTo(0,h*.77);c.fill()
 c.beginPath();c.moveTo(w,0);c.lineTo(w*.974,0);c.lineTo(w*.91,h*.66);c.lineTo(w,h*.77);c.fill()
 c.fillStyle=night?'#101519':'#c3c4b8';c.fillRect(0,0,w,h*.055)
-c.fillStyle=wood?'#71543b':night?'#080c10':'#161e25';c.fillRect(w*.08,h*.67,w*.49,h*.17)
-function dial(cx,cy,R,val,max,label){
-c.fillStyle='#091016';c.beginPath();c.arc(cx,cy,R,0,7);c.fill()
-c.strokeStyle=night?'#80dac2':'#aebcb1';c.lineWidth=2;c.stroke()
-c.fillStyle=night?'#8ce9c7':'#ddd';c.textAlign='center';c.font=Math.max(9,R*.18)+'px system-ui'
-c.font='600 '+Math.max(8,R*(max===8?.16:.13))+'px system-ui'
-for(let j=0;j<=60;j++){let a=Math.PI*(.78+j*1.45/60);c.strokeStyle=max===8&&j>53?'#ff5740':'#b2c4cd88';c.lineWidth=1;c.beginPath();c.moveTo(cx+Math.cos(a)*R*.94,cy+Math.sin(a)*R*.94);c.lineTo(cx+Math.cos(a)*R*.89,cy+Math.sin(a)*R*.89);c.stroke()}
-c.strokeStyle=night?'#8ce9c7':'#ced8de';let ticks=max===8?8:13;for(let i=0;i<=ticks;i++){let a=Math.PI*(.78+i*1.45/ticks),u=Math.cos(a),v=Math.sin(a);c.beginPath();c.moveTo(cx+u*R*.88,cy+v*R*.88);c.lineTo(cx+u*R*.76,cy+v*R*.76);c.stroke();if(max===8||i%2===0)c.fillText(String(Math.round(i*max/ticks)),cx+u*R*.6,cy+v*R*.6+3)}
-let a=Math.PI*(.78+Math.min(1,val/max)*1.45);c.strokeStyle='#ff674f';c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R*.77,cy+Math.sin(a)*R*.77);c.stroke();c.fillText(label,cx,cy+R*.5)
+let brand=garageVehicles[selectedTruck][0].split(' ')[0],bm=brand==='BMW',mb=brand==='Mercedes',accent=wood?'#ffa847':bm?'#ff8141':mb?'#73dbff':'#8de6da'
+let R=Math.min(w*.104,h*.134),Y=h*.778
+c.save();c.translate(w*.5,Y);c.scale(R/100,R/100);c.textAlign='center';c.textBaseline='middle'
+function plate(x,y,b,d,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,b,d,r);c.fill()}
+function txt(t,x,y,size,color='#f3f8ff',weight=600){c.fillStyle=color;c.font=weight+' '+size+'px Arial';c.fillText(t,x,y)}
+function ring(x,y,r,col,l,a=0,b=Math.PI*2){c.strokeStyle=col;c.lineWidth=l;c.beginPath();c.arc(x,y,r,a,b);c.stroke()}
+let silver=c.createLinearGradient(0,-118,0,112);['#090c0f','#939da6','#343942','#10141b','#b6c0c6'].forEach((v,i)=>silver.addColorStop(i/4,v))
+plate(-288,-120,576,244,99,silver);plate(-284,-116,568,236,96,'#0a0d11');plate(-278,-110,556,224,91,'#151921')
+for(let side of [-1,1]){for(let i=0;i<7;i++)plate(side*344-43,-42+i*10,86,8,2,i===3?'#79818b':'#080d12')}
+function instrument(offset,value,max,steps,tach){
+c.save();c.translate(offset,0)
+let face=c.createRadialGradient(-12,-27,4,0,0,98);face.addColorStop(0,'#2a3340');face.addColorStop(.7,'#0d131b');face.addColorStop(1,'#020509')
+plate(-100,-100,200,200,100,face);ring(0,0,99,silver,5);ring(0,0,94,'#ffffff60',.8)
+let a=.76*Math.PI,span=1.48*Math.PI,p=clamp(value/max,0,1)
+ring(0,0,89,'#485361',3,a,a+span);ring(0,0,89,accent,3,a,a+span*p)
+if(tach)ring(0,0,85,'#ee3b36',8,a+span*.86,a+span)
+for(let i=0;i<=steps*5;i++){
+let angle=a+span*i/(steps*5),X=Math.cos(angle),Z=Math.sin(angle),big=i%5===0,ink=tach&&i>=35?'#ff6154':'#edf5ff'
+c.strokeStyle=ink;c.lineWidth=big?2.3:.85;c.beginPath();c.moveTo(X*86,Z*86);c.lineTo(X*(big?74:81),Z*(big?74:81));c.stroke()
+if(big)txt(String(Math.round(i*max/(steps*5))),61*X,61*Z,tach?14:11,ink)
 }
-let R=Math.min(w*.078,h*.091),y=h*.758
-dial(w*.235,y,R,rpm/1000,8,'×1000');dial(w*.43,y,R,speed*3.6,scaleMax(),'км/ч')
-for(let i=0;i<6;i++){c.fillStyle=rpm>6550+i*240?(i>3?'#ff3e30':'#ffc04c'):'#293139';c.beginPath();c.arc(w*(.31+i*.008),h*.704,Math.max(2,h*.0035),0,7);c.fill()}
-c.fillStyle=night?'#8bd3b1':'#5f917e';c.fillRect(w*.31,h*.717,w*.043,h*.052);c.fillStyle='#071810';c.font='bold '+Math.max(9,h*.015)+'px monospace';c.fillText(gearLabel(),w*.332,h*.75)
-for(let i=0;i<2;i++){c.fillStyle='#070b0e';c.fillRect(w*(.66+i*.1),h*.69,w*.07,h*.025);c.fillStyle='#8c9696';for(let j=0;j<4;j++)c.fillRect(w*(.665+i*.1),h*.694+j*4,w*.06,1)}
-c.fillStyle='#151b20';c.fillRect(w*.64,h*.76,w*.23,h*.09);c.fillStyle=night?'#e06b43':'#a8b7b9';c.font=Math.max(10,h*.02)+'px monospace';c.fillText(Math.round(speed*3.6)+' км/ч   '+Math.round(rpm)+' об/мин',w*.75,h*.81)
-c.fillStyle='#9f2926';c.fillRect(w*.82,h*.72,w*.025,h*.025);c.fillStyle='#e6d3ba';c.fillText('△',w*.833,h*.742)
-c.save();c.translate(w*.33,cy);c.rotate(steer*(9+Math.min(150,speed*speed*.045)));c.shadowColor='#0009';c.shadowBlur=12;c.strokeStyle='#080b0f';c.lineWidth=r*.105;c.beginPath();c.arc(0,0,r,0,7);c.stroke();c.shadowBlur=0;let leather=c.createLinearGradient(-r,-r,r,r);leather.addColorStop(0,'#58616a');leather.addColorStop(.45,'#252c33');leather.addColorStop(1,'#0e1419');c.strokeStyle=leather;c.lineWidth=r*.065;c.stroke();c.strokeStyle=night?'#1a2026':'#384047';c.lineWidth=r*.06
-for(let a of [0,Math.PI,Math.PI*.5]){c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*r*.94,Math.sin(a)*r*.94);c.stroke()}
-c.fillStyle='#161c22';c.beginPath();c.ellipse(0,0,r*.37,r*.22,0,0,7);c.fill();c.fillStyle='#abb7bd';c.font='bold '+r*.12+'px system-ui';c.fillText(selectedTruck===5?'ВОЛГА':selectedTruck===4?'ЛАДА':'LADA',0,4);c.restore()
+txt(tach?'×1000 об/мин':'км/ч',0,-28,9,'#a4b1bf')
+txt(tach?Math.round(rpm):Math.round(value),0,49,21)
+c.rotate(a+span*p);c.shadowBlur=5;c.shadowColor='#ff341c';c.fillStyle='#ff4a31';c.beginPath();c.moveTo(-17,-2.5);c.lineTo(86,-.8);c.lineTo(86,.8);c.lineTo(-17,2.5);c.fill();c.shadowBlur=0;plate(-9,-9,18,18,9,silver);plate(-6,-6,12,12,6,'#151821');c.restore()}
+let vmax=scaleMax()
+instrument(-158,rpm/1000,8,8,true);instrument(158,speed*3.6,vmax,vmax>360?vmax/40:vmax/20,false)
+plate(-55,-78,110,156,9,'#050a11')
+txt(brand.toUpperCase(),0,-63,11,accent)
+txt(Math.round(speed*3.6),0,-31,39);txt('км/ч',0,-6,10,'#b7c8d7')
+txt(gearLabel(),0,17,23,accent)
+txt((travel/1000).toFixed(2)+' км',0,42,12)
+for(let i=0;i<13;i++)plate(-45+i*7,55,5,7,1,rpm>i*615?(i>10?'#ff4333':accent):'#283341')
+if(pressure>.05)txt('ТОРМОЗ  '+Math.round(pressure*100)+'%',0,90,10,'#ff815a')
+c.restore()
+let rim=Math.min(w*.335,h*.424)
+c.save();c.translate(w/2,h*1.04);c.rotate(steer*(9+Math.min(150,speed*speed*.045)))
+let leather=c.createLinearGradient(0,-rim,0,0);leather.addColorStop(0,'#343b43');leather.addColorStop(.2,'#141920');leather.addColorStop(1,'#080a0f')
+ring(0,0,rim,'#08090c',rim*.138);ring(0,0,rim,leather,rim*.113);c.setLineDash([3,4]);ring(0,0,rim*.954,accent,.9);c.setLineDash([])
+plate(-rim*.023,-rim*1.055,rim*.046,rim*.11,1,accent)
+for(let side of [-1,1]){c.save();c.scale(side,1);c.beginPath();c.moveTo(0,-rim*.2);c.lineTo(rim*.97,-rim*.29);c.lineTo(rim*.99,-rim*.06);c.lineTo(0,rim*.15);c.fillStyle='#20262e';c.fill();plate(.55*rim,-.22*rim,.23*rim,.092*rim,5,'#090d11');txt('−   +',.66*rim,-.17*rim,rim*.06);c.restore()}
+plate(-.42*rim,-rim*.23,.84*rim,.48*rim,.22*rim,'#171c22');txt(brand.toUpperCase(),0,-rim*.104,rim*.082,'#ced4d9');c.restore()
 c.fillStyle='#171e24';c.fillRect(w*.68,h*.1,w*.2,h*.075);c.fillStyle=night?'#263645':'#78909b';c.fillRect(w*.687,h*.108,w*.186,h*.058);c.fillStyle=night?'#18231c':'#61774b';c.fillRect(w*.687,h*.145,w*.186,h*.02);c.fillStyle='#45494b';c.beginPath();c.moveTo(w*.75,h*.166);c.lineTo(w*.78,h*.113);c.lineTo(w*.805,h*.113);c.lineTo(w*.83,h*.166);c.fill()
 if(!realWorld)for(let t of traffic){if(t.offset>=-3||t.offset<-95)continue;let q=w*.062/(-t.offset),xx=w*.79+(x-t.lane)*q,yy=h*.133+q*1.35;if(xx<w*.70||xx>w*.858||yy>h*.162)continue;c.fillStyle=t.color;c.fillRect(xx-q,yy-q,2*q,q);c.fillStyle='#fff9ce';c.fillRect(xx-q,yy-.4*q,.4*q,.2*q);c.fillRect(xx+.6*q,yy-.4*q,.4*q,.2*q)}
 if(wipers&&$('weather').selectedIndex){c.strokeStyle='#12191e';c.lineWidth=4;let swing=.25+.9*(.5+.5*Math.sin(now*.004));for(let start of [.18,.57]){c.beginPath();c.moveTo(w*start,h*.65);c.lineTo(w*start+w*.33*Math.cos(-swing),h*.65-h*.48*Math.sin(swing));c.stroke()}}
@@ -658,6 +686,8 @@ idx.push(k,k+2,k+1,k+1,k+2,k+3)
 let g=new T.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals()
 let mesh=new T.Mesh(g,material);mesh.receiveShadow=true;track.add(mesh)
 }
+for(let side of [-1,1]){let original=side*3.1;let mesh=new T.InstancedMesh(new T.BoxGeometry(.115,.023,.47),white,180),mark=new T.Object3D()
+for(let i=0;i<180;i++){let p=begin+6*i;mark.position.set(roadX(p)+original*Math.hypot(1,roadSlope(p)),.059,p);mark.rotation.y=Math.atan(roadSlope(p));mark.updateMatrix();mesh.setMatrixAt(i,mark.matrix)}track.add(mesh)}
 ribbon(-4.15,4.15,steel,.01);ribbon(-3.5,3.5,asphalt,.035)
 ribbon(-3.4,-3.26,white,.055);ribbon(3.26,3.4,white,.055);ribbon(-.09,.09,white,.055,true)
 let count=360
@@ -692,7 +722,7 @@ track.add(signs,signPosts)
 let last=performance.now(),bank=0
 function frame(now){
 if(panel.open&&now-last<100){requestAnimationFrame(frame);return}
-let dt=Math.min(.1,(now-last)/1000);last=now
+let elapsed=(now-last)/1000,dt=elapsed>.5?0:Math.min(.4,elapsed);last=now
 
 if(removed<0&&!panel.open&&(!realWorld||worldReady)){
 bank+=dt
@@ -722,11 +752,13 @@ truck.position.set(worldX,0,worldZ);truck.rotation.set(pitch,-worldHeading,roll,
 red.emissive.set(pressure>.1?0xff2411:0x871004)
 for(let w of wheels){w.pivot.rotation.y=w.front?-steer:0;w.tire.rotation.x=w.hub.rotation.x=-travel/.59}
 let dir=new T.Vector3(Math.sin(worldHeading),0,-Math.cos(worldHeading))
+let nextFov=(view===1?64:62)+14*clamp(speed/70,0,1)
+if(Math.abs(camera.fov-nextFov)>.08){camera.fov=nextFov;camera.updateProjectionMatrix()}
 camera.position.copy(truck.position).addScaledVector(dir,view===1?(isCar?.6:3.5):view===2?-17:-11)
 camera.position.y=view===1?(isCar?1.18:2.96)+pitch*3:view===2?9:5.25
 camera.lookAt(truck.position.clone().addScaledVector(dir,view===1?55:7).add(new T.Vector3(0,view===1?(isCar?1.18:2):1.55,0)))
 $('hud').textContent=Math.round(speed*3.6)+' км/ч　'+(cvt()?'CVT '+gearLabel():gear+' / '+limits.length)+'　'+['ЯСНО','ДОЖДЬ','СНЕГ'][$('weather').selectedIndex]+'   /   '+(weight)/1000+' т　'+(job?cities[job.b][0]+'　'+Math.max(0,job.km-travel/10).toFixed(1)+' км':'Пробег　'+(travel/1000).toFixed(1)+' км')
-camera.rotateZ(view===1?roll*.24:0);sun.position.x=worldX-40;sun.target.position.x=worldX;if(!sprint)$('hud').textContent+='\n'+money.toLocaleString('ru')+' ₽  ·  '+(job?(job.toll?'Платная · ':'')+'+'+job.pay+' ₽':'+'+250+' ₽ через '+Math.ceil(1000-paidMeters)+' м');if(realWorld)$('hud').textContent+='\nКазань · '+streetName;if(sprint)$('hud').textContent+='\n0–100　'+(hundred||clockRun).toFixed(2)+' с';skyDome.position.copy(camera.position);forest.position.z=road.position.z
+camera.rotateZ(view===1?roll*.24:0);sun.position.x=worldX-40;sun.target.position.x=worldX;if(stopStart)$('hud').textContent+='\n'+stopStart+' → '+Math.round(speed*3.6)+' км/ч · '+stopPath.toFixed(1)+' м · '+stopTime.toFixed(2)+' с';if(!sprint)$('hud').textContent+='\n'+money.toLocaleString('ru')+' ₽  ·  '+(job?(job.toll?'Платная · ':'')+'+'+job.pay+' ₽':'+'+250+' ₽ через '+Math.ceil(1000-paidMeters)+' м');if(realWorld)$('hud').textContent+='\nКазань · '+streetName;if(sprint)$('hud').textContent+='\n0–100　'+(hundred||clockRun).toFixed(2)+' с';skyDome.position.copy(camera.position);forest.position.z=road.position.z
 updateTreeSeason();roadLife(now,dt);carFrame();sound();overlay(dt,now);cockpitDraw(now,dt)
 renderer.render(scene,camera);requestAnimationFrame(frame)}
 
@@ -775,7 +807,7 @@ let wing=new T.Group();wing.name='wing';group.add(wing)
 for(let x of [-.54,.54])box(wing,x,.91+kit[12]*.06,1.81,.06,.17+kit[12]*.15,.12,dark)
 box(wing,0,.98+kit[12]*.14,1.81,1.55+kit[12]*.14,.065,.27,dark)
 }
-function scaleMax(){return limits.at(-1)>260?520:260}
+function scaleMax(){return limits.at(-1)<=260?260:limits.at(-1)<=320?320:limits.at(-1)<=400?400:Math.ceil(limits.at(-1)/40)*40}
 function tune(){
 kit=builds[selectedTruck]
 parts.forEach(([,options],i)=>{if(!Number.isInteger(kit[i])||!options[kit[i]])kit[i]=0})
