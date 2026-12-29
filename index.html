@@ -1,13 +1,13 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Берёзовый тракт — Дороги России</title><style>body{margin:0;background:#17232c;color:white;font:16px system-ui;overflow:hidden}canvas{display:block}#hud{position:absolute;top:16px;left:16px;background:#111d;padding:18px;border-radius:12px;white-space:pre-line;font-variant-numeric:tabular-nums}#help{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#111d;padding:12px;border-radius:8px}#err{position:absolute;top:40%;left:10%}</style><div id="hud">Загрузка 3D…</div><div id="help">W газ · S тормоз · A/D передачи · M авто · мышь руль · C камера · R сброс</div><div id="err"></div><style>
 body{background:#102029}#hud,#help,button,select{background:#101d29ed;color:#f6fafc;border:1px solid #ffffff24;border-radius:10px;font:600 14px system-ui;padding:12px}#help{width:max-content;max-width:90vw;pointer-events:none}#hud{line-height:1.75}button,select{cursor:pointer}button:hover,.go{background:#ffad44;color:#101920}dialog{border:1px solid #ffffff29;background:#0d1925f7;color:white;width:min(760px,88vw);padding:22px;border-radius:20px;box-shadow:0 24px 80px #0006}dialog::backdrop{background:#08152860}h2{margin:0 0 12px;letter-spacing:2px}small,b{color:#ffb34e}nav,label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}label{justify-content:space-between}#map{aspect-ratio:3;position:relative;overflow:hidden;border-radius:10px;background:#243947}#map img{position:absolute;width:33.34%;height:100%;opacity:.65;filter:invert(1) hue-rotate(180deg) saturate(.5)}svg{position:absolute;width:100%;height:100%;inset:0}circle{cursor:pointer}text{pointer-events:none;fill:white;font:bold 13px system-ui;stroke:#12202e;stroke-width:3;paint-order:stroke}#menu{position:absolute;right:12px;top:12px}#touch{display:none}@media(pointer:coarse){#help{display:none}#touch{display:flex;position:absolute;bottom:10px;width:100%;justify-content:space-around;touch-action:none;user-select:none}#touch button{padding:18px}}
 </style><style>#effects{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#hud,#menu,#touch,#help{z-index:2}#help{left:16px;transform:none;font-size:12px}@media(max-width:980px){#help{display:none}}#hud{font-size:13px;border-left:3px solid #ffac40}</style><canvas id="effects"></canvas><button id="menu">☰ Меню</button><div id="touch"></div>
-<style>#panel{box-sizing:border-box;width:min(1100px,96vw);max-height:92vh;padding:28px;background:linear-gradient(135deg,#182b3d,#0a121d 70%);overflow:auto}#panel h2{font-size:clamp(24px,4vw,42px);letter-spacing:-1px}#panel nav button{flex:1;min-width:100px}#garageGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}.vehicle{background:linear-gradient(145deg,#344b60,#162333);border:1px solid #ffffff25;border-radius:16px;padding:18px;text-align:left}.vehicle.active{border:2px solid #ffad44}.vehicle svg{position:static;width:100%;height:auto}.vehicle strong{display:block;font-size:19px;margin:8px 0}.vehicle p{color:#c0cfda;font-size:13px}.hero{padding:24px;border-radius:16px;background:linear-gradient(110deg,#29465b,#152331);margin:16px 0}.hero h3{font-size:28px;margin:8px 0}.hero p{color:#bdcbd5}#panel [hidden]{display:none!important}</style><style>#panel{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;padding:clamp(20px,4vw,70px);background:radial-gradient(ellipse at 85% 15%,#34584955,transparent 55%),#0d141b}#panel h2{font-size:clamp(32px,5vw,68px);font-weight:850}#panel nav{max-width:1100px}.hero{max-width:1000px;min-height:180px;padding:36px;border:1px solid #ffffff19;background:linear-gradient(125deg,#2c4d48,#15202d)}.hero h3{font-size:clamp(32px,5vw,58px)}.vehicle{transition:transform .2s,background .2s}.vehicle:hover{transform:translateY(-4px)}#garageGrid{max-width:1160px}#homePage{max-width:1100px}#settings{max-width:720px}#routes{max-width:1000px}#buildLabel{position:fixed;right:15px;bottom:15px;font:11px system-ui;color:#bdcbd5}body:has(#panel[open]) #hud,body:has(#panel[open]) #help,body:has(#panel[open]) #touch,body:has(#panel[open]) #effects{visibility:hidden}.bay{margin-top:20px;padding:24px;border-radius:20px;background:linear-gradient(180deg,#1d2933,#0d141b 64%,#303b42 65%,#12191f)}.work{display:grid;grid-template-columns:19% 1fr 21%;align-items:center;gap:12px}.rack{display:grid;gap:6px}.rack button{text-align:left}.rack small,.bay small{color:#80e7cb}.rack .on{border-color:#72e8c5;background:#20403c;color:white}.rack button:hover small{color:inherit}.bay h3{margin:4px 0;font:italic 900 38px system-ui}#panel{padding:2vw 5vw}#panel h2{font-size:30px}#panel nav,#homePage{max-width:none}.go{background:#83ebc7}@media(max-width:760px){.work{display:flex;flex-direction:column}.work>div{width:100%}.work>div:nth-child(2){order:-1}.rack{grid-template-columns:1fr 1fr}.bay{padding:12px}} </style><style>.spec{color:#95ebd1;margin:0 0 12px}.tip{font-size:12px;color:#c3d2db}.work .rack{max-height:clamp(320px,51vh,580px);overflow:auto;padding-right:6px;scrollbar-color:#60b9a2 #12202b;grid-auto-rows:max-content}.work .rack button{padding:10px;font-size:13px}.work{grid-template-columns:21% minmax(0,1fr) 24%}.bay h3{font-size:30px}.bay{padding:16px}.work center button{margin:2px!important}@media(max-width:760px){.work .rack{max-height:200px}.work .rack:first-child{max-height:145px}.work .rack button{font-size:12px;padding:7px}}</style><div id="buildLabel">БЕРЁЗОВЫЙ ТРАКТ · V16</div><dialog id="panel"><small>БЕРЁЗОВЫЙ ТРАКТ　 /　 ЛЕГКОВЫЕ</small><h2>Берёзовый тракт</h2>
+<style>#panel{box-sizing:border-box;width:min(1100px,96vw);max-height:92vh;padding:28px;background:linear-gradient(135deg,#182b3d,#0a121d 70%);overflow:auto}#panel h2{font-size:clamp(24px,4vw,42px);letter-spacing:-1px}#panel nav button{flex:1;min-width:100px}#garageGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}.vehicle{background:linear-gradient(145deg,#344b60,#162333);border:1px solid #ffffff25;border-radius:16px;padding:18px;text-align:left}.vehicle.active{border:2px solid #ffad44}.vehicle svg{position:static;width:100%;height:auto}.vehicle strong{display:block;font-size:19px;margin:8px 0}.vehicle p{color:#c0cfda;font-size:13px}.hero{padding:24px;border-radius:16px;background:linear-gradient(110deg,#29465b,#152331);margin:16px 0}.hero h3{font-size:28px;margin:8px 0}.hero p{color:#bdcbd5}#panel [hidden]{display:none!important}</style><style>#panel{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;padding:clamp(20px,4vw,70px);background:radial-gradient(ellipse at 85% 15%,#34584955,transparent 55%),#0d141b}#panel h2{font-size:clamp(32px,5vw,68px);font-weight:850}#panel nav{max-width:1100px}.hero{max-width:1000px;min-height:180px;padding:36px;border:1px solid #ffffff19;background:linear-gradient(125deg,#2c4d48,#15202d)}.hero h3{font-size:clamp(32px,5vw,58px)}.vehicle{transition:transform .2s,background .2s}.vehicle:hover{transform:translateY(-4px)}#garageGrid{max-width:1160px}#homePage{max-width:1100px}#settings{max-width:720px}#routes{max-width:1000px}#buildLabel{position:fixed;right:15px;bottom:15px;font:11px system-ui;color:#bdcbd5}body:has(#panel[open]) #hud,body:has(#panel[open]) #help,body:has(#panel[open]) #touch,body:has(#panel[open]) #effects{visibility:hidden}.bay{margin-top:20px;padding:24px;border-radius:20px;background:linear-gradient(180deg,#1d2933,#0d141b 64%,#303b42 65%,#12191f)}.work{display:grid;grid-template-columns:19% 1fr 21%;align-items:center;gap:12px}.rack{display:grid;gap:6px}.rack button{text-align:left}.rack small,.bay small{color:#80e7cb}.rack .on{border-color:#72e8c5;background:#20403c;color:white}.rack button:hover small{color:inherit}.bay h3{margin:4px 0;font:italic 900 38px system-ui}#panel{padding:2vw 5vw}#panel h2{font-size:30px}#panel nav,#homePage{max-width:none}.go{background:#83ebc7}@media(max-width:760px){.work{display:flex;flex-direction:column}.work>div{width:100%}.work>div:nth-child(2){order:-1}.rack{grid-template-columns:1fr 1fr}.bay{padding:12px}} </style><style>.spec{color:#95ebd1;margin:0 0 12px}.tip{font-size:12px;color:#c3d2db}.work .rack{max-height:clamp(320px,51vh,580px);overflow:auto;padding-right:6px;scrollbar-color:#60b9a2 #12202b;grid-auto-rows:max-content}.work .rack button{padding:10px;font-size:13px}.work{grid-template-columns:21% minmax(0,1fr) 24%}.bay h3{font-size:30px}.bay{padding:16px}.work center button{margin:2px!important}@media(max-width:760px){.work .rack{max-height:200px}.work .rack:first-child{max-height:145px}.work .rack button{font-size:12px;padding:7px}}</style><div id="buildLabel">БЕРЁЗОВЫЙ ТРАКТ · 8000 RPM</div><dialog id="panel"><small>БЕРЁЗОВЫЙ ТРАКТ　 /　 ЛЕГКОВЫЕ</small><h2>Берёзовый тракт</h2>
 <nav><button id="home">Мастерская</button><button id="resume" class="go">Продолжить</button><button id="garageTab">Машины</button><button id="jobs">Маршруты и карта</button><button id="prefs">Настройки</button></nav>
 <section id="homePage"><div class="hero"><small>КАРЬЕРА ВОДИТЕЛЯ</small><h3>Берёзовый тракт</h3><p>Езда из салона · встречный поток · лето, осень и зима · день и ночь</p><button id="startDrive" class="go">На берёзовую трассу</button> <button id="startKazan">Казань · тест улиц</button></div><p id="currentTruck"></p></section><section id="garagePage" hidden><small>ГАРАЖ / 6 АВТОМОБИЛЕЙ</small><div id="garageGrid"></div><p>Выбери легковой автомобиль. Модели стилизованы.</p></section><section id="routes" hidden><div id="map"></div><small>Игровые маршруты 1:100 · <a style="color:white" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></small>
 <label>Откуда<select id="from"></select>Куда<select id="to"></select></label>
 <label>Режим<select id="cargo"><option>Поездка</option><option>Прогулка</option><option>Дальний маршрут</option></select></label>
 <p id="info"></p><nav><button id="take" class="go">Начать маршрут</button><button id="free">Свободная езда</button></nav></section>
-<section id="settings" hidden><label>Коробка · 5–10 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Погода<select id="weather"><option>Ясно</option><option>Дождь</option><option>Снег</option></select></label><label>Громкость<input type="range" id="volume" min="0" max="100" value="44"></label><label>Графика<select id="quality"><option>Высокая</option><option>Экономная</option></select></label>Легковые автомобили · 5–10 передач · 6 000 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><b id="balance"></b></dialog><script type="module">
+<section id="settings" hidden><label>Коробка · 5–10 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Погода<select id="weather"><option>Ясно</option><option>Дождь</option><option>Снег</option></select></label><label>Громкость<input type="range" id="volume" min="0" max="100" value="44"></label><label>Графика<select id="quality"><option>Высокая</option><option>Экономная</option></select></label>Легковые автомобили · 5–10 передач · 8 000 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><b id="balance"></b></dialog><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0xa6c8df);scene.fog=new T.FogExp2(0xa6c8df,.0018);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,1800);const canvas=document.createElement('canvas')
 let renderer
@@ -107,37 +107,43 @@ const roadAngle=z=>Math.atan(-roadSlope(z))
 let driveMode=0,diffLock=0,assist=true,invertMouse=false,velocityLat=0,engineBrake=0,wheelSpin=0
 function step(dt,gas,brake,input,mass,mu,automatic){
 shift=Math.max(0,shift-dt)
-let km=speed*3.6,limit=limits[gear-1],raw=km*6000/limit
+let km=speed*3.6,limit=limits[gear-1],raw=km*8000/limit
 if(automatic&&!shift){
-if(raw>5710&&gear<limits.length){gear++;shift=.24-.06*kit[10]}
+if(raw>7540&&gear<limits.length){gear++;shift=.24-.06*kit[10]}
 else if(gear>1&&km<limits[gear-2]*.83){gear--;shift=.18-.04*kit[10]}}
-limit=limits[gear-1];raw=km*6000/limit
-let goal=clamp(Math.max(gas&&!brake?1600:850,raw),850,6000)
+limit=limits[gear-1];raw=km*8000/limit
+let goal=clamp(Math.max(gas&&!brake?(gear===1?2350:1100):850,raw),850,8000)
 rpm+=(goal-rpm)*(1-Math.exp(-dt*(shift?10:17)))
 boost+=((gas&&!brake?1:0)-boost)*(1-Math.exp(-dt*(3-.36*kit[8])))
 pressure+=((brake?1:0)-pressure)*(1-Math.exp(-dt*22))
-let radius=isCar?.32:.59,ratio=6000*radius*Math.PI/30*3.6/limit
-let torque=torqueMax*Math.min(1,.54+rpm/7600,5350/rpm)*(.52+.48*boost)
-let drive=gas&&!brake&&!shift&&raw<6000?torque*ratio*.88/radius/(mass*(1.18-.035*kit[17])):0
+let radius=isCar?.32:.59,ratio=8000*radius*Math.PI/30*3.6/limit
+let torque=torqueMax*Math.min(.76+.24*clamp((rpm-1200)/2350,0,1),5350/Math.max(1,rpm))*(.82+.18*boost)*(1-.09*clamp((rpm-6900)/1100,0,1))
+let drive=gas&&!brake&&!shift&&raw<8000?torque*ratio*.88/radius/(mass*(1.18-.035*kit[17])):0
 let maxGrip=mu*9.81*(mu<.3?[1,.8,1.55]:mu<.7?[1.1,1.02,1.14]:[1.18,1.32,1.07])[kit[1]]
 maxGrip*=1+kit[12]*speed**2*.000018
-let drivenShare=driveMode===0?.68:driveMode===1?.92:.8
-let available=maxGrip*drivenShare
+let drivenShare=driveMode===0?.68:driveMode===1?.96:.8
+let launch=clamp((torqueMax-400)/1500,0,1)*clamp(1-speed/37,0,1)
+maxGrip*=1+launch*.14
+let command=clamp(input,-1,1),curvature=realWorld?0:roadBend(z),wheelbase=2.65
+let bendDemand=assist?curvature*speed*speed:0
+let turn=command*(.86+.14*Math.abs(command))
+let reserve=clamp(Math.abs(bendDemand/maxGrip+turn)*.94,0,.98)
+let available=maxGrip*Math.min(drivenShare,Math.sqrt(1-reserve**2))
 wheelSpin+=(clamp((drive-available)/Math.max(1,available),0,1)-wheelSpin)*(1-Math.exp(-dt*9))
-let traction=Math.min(drive,available)*(1-wheelSpin*(assist?.045:diffLock?.12:.35))
+let traction=Math.min(drive,available/(1+.000052*speed**2))*(1-wheelSpin*(assist?.012:diffLock?.12:.35))
 engineBrake=(!gas&&raw>900?ratio*(isCar?35:450)/mass:0)
 let ax=traction-pressure*Math.min([9.1,10.6,12][kit[2]],maxGrip*.99)
 ax=clamp(ax,-maxGrip*.96,maxGrip*.96)
 let shoulder=!realWorld&&Math.abs(x)>2.65?clamp((Math.abs(x)-2.65)/.85,0,1):0
-let resistance=.135+shoulder*(.6+.035*speed)+(.405+.035*kit[12])/weight*speed*speed+engineBrake
+let resistance=.135+shoulder*(.6+.035*speed)+(.442+.035*kit[12]+.15*clamp((speed-45)/55,0,1))/weight*speed*speed+engineBrake
 let acc=ax-resistance
 speed=clamp(speed+acc*dt,0,limits.at(-1)/3.6)
 if(sprint&&(gas||clockRun)){clockRun+=dt;if(!hundred&&speed*3.6>=100)hundred=clockRun}
 let lateralGrip=(1-.38*shoulder)*Math.sqrt(Math.max(.02,maxGrip**2-ax**2))
-let maxSteer=.61/(1+.019*speed**2)
-let curvature=realWorld?0:roadBend(z),wheelbase=isCar?2.65:4.3
-let feed=assist&&!realWorld?Math.atan((curvature*speed-heading*1.35)*wheelbase/Math.max(4,speed))*(1-Math.abs(clamp(input,-1,1))):0
-steer+=(clamp(feed+clamp(input,-1,1)*(.53+.47*Math.abs(input))*maxSteer,-.85,.85)-steer)*(1-Math.exp(-dt*[7,10,14][kit[4]]))
+let maxSteer=Math.atan(wheelbase*12/(speed*speed+44))
+let feed=assist&&!realWorld?Math.atan((curvature*speed-heading*1.18)*wheelbase/Math.max(4,speed)):0
+let steerGoal=clamp(feed+turn*maxSteer,-.64,.64)
+steer+=(steerGoal-steer)*(1-Math.exp(-dt*[10,14,18][kit[4]]))
 let desired=speed*Math.tan(steer)/wheelbase
 let actual=clamp(desired,-lateralGrip/Math.max(1,speed),lateralGrip/Math.max(1,speed))
 yaw+=(actual-yaw)*(1-Math.exp(-dt*(14+10*mu)))
@@ -146,7 +152,7 @@ slip+=(targetSlip-slip)*(1-Math.exp(-dt*(assist?3+8*mu:2+4*mu)))
 let curve=realWorld?0:roadBend(z)
 heading+=(yaw-curve*speed)*dt
 heading=Math.atan2(Math.sin(heading),Math.cos(heading))
-let motion=heading-slip*.08
+let motion=heading-slip*.04
 x+=Math.sin(motion)*speed*dt
 let forward=speed*Math.cos(motion)*dt
 z-=forward/Math.sqrt(1+(realWorld?0:roadSlope(z))**2)/Math.max(.7,1-curve*x)
@@ -204,7 +210,7 @@ function rememberDrive(){kit[15]=driveMode;kit[16]=diffLock;try{localStorage.btG
 function press(code){
 if(panel.open)return
 keys.add(code)
-if(code==='KeyD'||code==='KeyA'){let previousGear=gear;$('auto').selectedIndex=1;gear=Math.min(limits.length,Math.max(1,gear+(code==='KeyD'?1:-1)));shift=gear===previousGear?0:.22-.06*kit[10]}
+if(code==='KeyD'||code==='KeyA'){let previousGear=gear;$('auto').selectedIndex=1;if(code==='KeyD'||(gear>1&&speed*3.6<=limits[gear-2]))gear=Math.min(limits.length,Math.max(1,gear+(code==='KeyD'?1:-1)));shift=gear===previousGear?0:.22-.06*kit[10]}
 if(code==='KeyM')$('auto').selectedIndex=1-$('auto').selectedIndex
 if(code==='KeyC')view=(view+1)%3
 if(code==='KeyL'){diffLock=1-diffLock;$('lock').checked=!!diffLock}
@@ -358,7 +364,7 @@ c.fillStyle='#b8c5d2';c.font='600 12px system-ui';c.fillText(unit,0,27)
 c.fillStyle='#ffb44c';c.font='bold 18px system-ui';c.fillText(tach?'×1000':($('auto').selectedIndex?'M':'A')+gear,0,64)
 c.restore()}
 if(!(isCar&&view===1)){gauge(w-r-16,base,r,speed*3.6,scaleMax(),13,'км/ч',Math.round(speed*3.6),false)
-gauge(w-2.85*r-19,base+r*.2,r*.8,rpm,6000,6,'об/мин',Math.round(rpm),true)}
+gauge(w-2.85*r-19,base+r*.2,r*.8,rpm,8000,8,'об/мин',Math.round(rpm),true)}
 if(Math.abs(slip)>.024){c.font='bold 15px system-ui';c.fillStyle='#ffb640';c.textAlign='center';c.fillText('ЗАНОС',w/2,h*.2)}
 }
 
@@ -510,19 +516,19 @@ function dial(cx,cy,R,val,max,label){
 c.fillStyle='#091016';c.beginPath();c.arc(cx,cy,R,0,7);c.fill()
 c.strokeStyle=night?'#80dac2':'#aebcb1';c.lineWidth=2;c.stroke()
 c.fillStyle=night?'#8ce9c7':'#ddd';c.textAlign='center';c.font=Math.max(9,R*.18)+'px system-ui'
-c.font='600 '+Math.max(8,R*(max===6?.16:.13))+'px system-ui'
-for(let j=0;j<=60;j++){let a=Math.PI*(.78+j*1.45/60);c.strokeStyle=max===6&&j>53?'#ff5740':'#b2c4cd88';c.lineWidth=1;c.beginPath();c.moveTo(cx+Math.cos(a)*R*.94,cy+Math.sin(a)*R*.94);c.lineTo(cx+Math.cos(a)*R*.89,cy+Math.sin(a)*R*.89);c.stroke()}
-c.strokeStyle=night?'#8ce9c7':'#ced8de';let ticks=max===6?6:13;for(let i=0;i<=ticks;i++){let a=Math.PI*(.78+i*1.45/ticks),u=Math.cos(a),v=Math.sin(a);c.beginPath();c.moveTo(cx+u*R*.88,cy+v*R*.88);c.lineTo(cx+u*R*.76,cy+v*R*.76);c.stroke();if(max===6||i%2===0)c.fillText(String(Math.round(i*max/ticks)),cx+u*R*.6,cy+v*R*.6+3)}
+c.font='600 '+Math.max(8,R*(max===8?.16:.13))+'px system-ui'
+for(let j=0;j<=60;j++){let a=Math.PI*(.78+j*1.45/60);c.strokeStyle=max===8&&j>53?'#ff5740':'#b2c4cd88';c.lineWidth=1;c.beginPath();c.moveTo(cx+Math.cos(a)*R*.94,cy+Math.sin(a)*R*.94);c.lineTo(cx+Math.cos(a)*R*.89,cy+Math.sin(a)*R*.89);c.stroke()}
+c.strokeStyle=night?'#8ce9c7':'#ced8de';let ticks=max===8?8:13;for(let i=0;i<=ticks;i++){let a=Math.PI*(.78+i*1.45/ticks),u=Math.cos(a),v=Math.sin(a);c.beginPath();c.moveTo(cx+u*R*.88,cy+v*R*.88);c.lineTo(cx+u*R*.76,cy+v*R*.76);c.stroke();if(max===8||i%2===0)c.fillText(String(Math.round(i*max/ticks)),cx+u*R*.6,cy+v*R*.6+3)}
 let a=Math.PI*(.78+Math.min(1,val/max)*1.45);c.strokeStyle='#ff674f';c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*R*.77,cy+Math.sin(a)*R*.77);c.stroke();c.fillText(label,cx,cy+R*.5)
 }
 let R=Math.min(w*.078,h*.091),y=h*.758
-dial(w*.235,y,R,rpm/1000,6,'×1000');dial(w*.43,y,R,speed*3.6,scaleMax(),'км/ч')
-for(let i=0;i<6;i++){c.fillStyle=rpm>4800+i*180?(i>3?'#ff3e30':'#ffc04c'):'#293139';c.beginPath();c.arc(w*(.31+i*.008),h*.704,Math.max(2,h*.0035),0,7);c.fill()}
+dial(w*.235,y,R,rpm/1000,8,'×1000');dial(w*.43,y,R,speed*3.6,scaleMax(),'км/ч')
+for(let i=0;i<6;i++){c.fillStyle=rpm>6550+i*240?(i>3?'#ff3e30':'#ffc04c'):'#293139';c.beginPath();c.arc(w*(.31+i*.008),h*.704,Math.max(2,h*.0035),0,7);c.fill()}
 c.fillStyle=night?'#8bd3b1':'#5f917e';c.fillRect(w*.31,h*.717,w*.043,h*.052);c.fillStyle='#071810';c.font='bold '+Math.max(9,h*.015)+'px monospace';c.fillText(($('auto').selectedIndex?'M':'A')+gear,w*.332,h*.75)
 for(let i=0;i<2;i++){c.fillStyle='#070b0e';c.fillRect(w*(.66+i*.1),h*.69,w*.07,h*.025);c.fillStyle='#8c9696';for(let j=0;j<4;j++)c.fillRect(w*(.665+i*.1),h*.694+j*4,w*.06,1)}
 c.fillStyle='#151b20';c.fillRect(w*.64,h*.76,w*.23,h*.09);c.fillStyle=night?'#e06b43':'#a8b7b9';c.font=Math.max(10,h*.02)+'px monospace';c.fillText(Math.round(speed*3.6)+' км/ч   '+Math.round(rpm)+' об/мин',w*.75,h*.81)
 c.fillStyle='#9f2926';c.fillRect(w*.82,h*.72,w*.025,h*.025);c.fillStyle='#e6d3ba';c.fillText('△',w*.833,h*.742)
-c.save();c.translate(w*.33,cy);c.rotate(steer*9);c.shadowColor='#0009';c.shadowBlur=12;c.strokeStyle='#080b0f';c.lineWidth=r*.105;c.beginPath();c.arc(0,0,r,0,7);c.stroke();c.shadowBlur=0;let leather=c.createLinearGradient(-r,-r,r,r);leather.addColorStop(0,'#58616a');leather.addColorStop(.45,'#252c33');leather.addColorStop(1,'#0e1419');c.strokeStyle=leather;c.lineWidth=r*.065;c.stroke();c.strokeStyle=night?'#1a2026':'#384047';c.lineWidth=r*.06
+c.save();c.translate(w*.33,cy);c.rotate(steer*(9+Math.min(150,speed*speed*.045)));c.shadowColor='#0009';c.shadowBlur=12;c.strokeStyle='#080b0f';c.lineWidth=r*.105;c.beginPath();c.arc(0,0,r,0,7);c.stroke();c.shadowBlur=0;let leather=c.createLinearGradient(-r,-r,r,r);leather.addColorStop(0,'#58616a');leather.addColorStop(.45,'#252c33');leather.addColorStop(1,'#0e1419');c.strokeStyle=leather;c.lineWidth=r*.065;c.stroke();c.strokeStyle=night?'#1a2026':'#384047';c.lineWidth=r*.06
 for(let a of [0,Math.PI,Math.PI*.5]){c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*r*.94,Math.sin(a)*r*.94);c.stroke()}
 c.fillStyle='#161c22';c.beginPath();c.ellipse(0,0,r*.37,r*.22,0,0,7);c.fill();c.fillStyle='#abb7bd';c.font='bold '+r*.12+'px system-ui';c.fillText(selectedTruck===5?'ВОЛГА':selectedTruck===4?'ЛАДА':'LADA',0,4);c.restore()
 c.fillStyle='#171e24';c.fillRect(w*.68,h*.1,w*.2,h*.075);c.fillStyle=night?'#263645':'#78909b';c.fillRect(w*.687,h*.108,w*.186,h*.058);c.fillStyle=night?'#18231c':'#61774b';c.fillRect(w*.687,h*.145,w*.186,h*.02);c.fillStyle='#45494b';c.beginPath();c.moveTo(w*.75,h*.166);c.lineTo(w*.78,h*.113);c.lineTo(w*.805,h*.113);c.lineTo(w*.83,h*.166);c.fill()
