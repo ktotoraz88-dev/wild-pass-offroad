@@ -191,6 +191,7 @@ $('to').value=1
 let job=null,money=0,target=0,view=0,notice=''
 const fuelPrice=65
 let tanks={},fuelTrip=0,tripKm=0,fuelRate=0,fuelSave=0
+const infiniteFuel=true
 try{tanks=JSON.parse(localStorage.berFuel||'{}')||{}}catch{}
 function tankSize(){let type=garageVehicles[selectedTruck][1];return /Кроссовер|Внедорожник/.test(type)?80:kit[0]===11?90:60}
 function tank(){
@@ -203,6 +204,7 @@ function saveFuel(){try{localStorage.berFuel=JSON.stringify(tanks);localStorage.
 function fuelTick(dt,gas,torque,rpm,movement){
  let t=tank()
  if(t.liters<=0){fuelRate=0;return}
+ if(infiniteFuel){fuelRate=0;tripKm+=movement/1000;return}
  let kw=gas?Math.max(0,torque*rpm/9549)*clamp(.19+speed/18,.19,1):0
  fuelRate=(isCar?0.65+power/3000:2.5)+kw*.34/.745
  let used=Math.min(t.liters,fuelRate*dt/3600)
@@ -212,7 +214,7 @@ function fuelTick(dt,gas,torque,rpm,movement){
 function fuelPanel(){
  let el=$('fuelStatus');if(!el)return
  let t=tank(),need=Math.max(0,t.cap-t.liters),afford=Math.min(need,Math.floor(money/fuelPrice*10)/10)
- el.textContent=t.liters.toFixed(1)+' / '+t.cap+' л · средний '+(tripKm>0.1?(fuelTrip/tripKm*100).toFixed(1):'—')+' л/100 км'
+ el.textContent=(infiniteFuel?'∞ · БЕСКОНЕЧНОЕ ТОПЛИВО':t.liters.toFixed(1)+' / '+t.cap+' л')+' · средний '+(tripKm>0.1?(fuelTrip/tripKm*100).toFixed(1):'—')+' л/100 км'
  $('refuel').disabled=afford<.1
  $('refuel').textContent='Заправить'+(afford>=.1?' · '+Math.ceil(afford*fuelPrice)+' ₽':'')
  $('emergency').hidden=t.liters>.01||money>=fuelPrice
@@ -825,7 +827,7 @@ const parts=[
 ['Диски',['Серебро','Бронза','Графит','Белые']],
 ['Привод',['Задний','Полный','Передний','Полный спорт']],
 ['Дифференциал',['Открытый','Блокировка']],
-['Маховик',['Стандарт','Лёгкий','Спортивный','Ультралёгкий']]]
+['Маховик',['Стандарт','Лёгкий','Спортивный','Ультралёгкий']],['Дополнительный электромотор',['Выключен','+1 000 л.с.','+10 000 л.с.','+100 000 л.с.']]
 let builds=garageVehicles.map((v,i)=>[[1,1,1,1,1,1,12,13,5,13,6,13,13,6,13,5,14,14][i],0,i<6?1:2,i<6?0:5,1,0,i%10])
 try{let b=JSON.parse(localStorage.btGarage);if(Array.isArray(b))b.forEach((v,i)=>{if(i<builds.length&&Array.isArray(v))builds[i]=v})}catch{}
 const colors=['#92b7c8','#f09d35','#cc4545','#e7e9ef','#608c79','#858197','#262b34','#245bb9','#b0d53c','#8d49aa']
@@ -846,7 +848,7 @@ kit=builds[selectedTruck]
 parts.forEach(([,options],i)=>{if(!Number.isInteger(kit[i])||!options[kit[i]])kit[i]=0})
 let engine=engines[kit[0]]
 weight=[1040,1150,1170,1290,1080,1450,1370,1710,1560,2120,1530,1740,2320,1430,1840,1360,1530,1420][selectedTruck]+engine[2]-kit[5]*4-[0,45,95,140][kit[11]]+kit[8]*8+kit[12]*4+(kit[15]===1?58:kit[15]===3?46:0)-kit[17]*3
-power=Math.round(engine[1]*(1+kit[5]*.025+kit[7]*.03+kit[8]*.1+kit[9]*.05))
+power=Math.round(engine[1]*(1+kit[5]*.025+kit[7]*.03+kit[8]*.1+kit[9]*.05)+[0,1000,10000,100000][kit[18]||0])
 torqueMax=power*7023/5350
 limits.splice(0,limits.length,...boxes[kit[3]].map(v=>v*[1,.9,1.1][kit[13]]))
 $('auto').disabled=cvt()
