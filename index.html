@@ -57,7 +57,7 @@ c.drawImage(treeSprite(season,Math.abs(Math.floor(za/6))%4),tx-width/2,ty-size,w
 }}
 if(night){let light=c.createRadialGradient(w*.5,h*.51,0,w*.5,h*.51,w*.47);light.addColorStop(0,'#ffe7ad15');light.addColorStop(.46,'#03102599');light.addColorStop(1,'#020818ef');c.fillStyle=light;c.fillRect(0,0,w,h)}
 // Draw traffic in perspective even on devices without WebGL.
-if(!realWorld){
+if(!realWorld&&!sprint){
 let visible=traffic.filter(t=>t.offset>4&&t.offset<260).sort((a,b)=>b.offset-a.offset)
 for(let t of visible){
 let zz=z-t.offset,aa=roadAngle(zz),cx=roadX(zz)+t.lane*Math.cos(aa),cz=zz+t.lane*Math.sin(aa),dir=aa+(t.lane<0?Math.PI:0)
@@ -149,7 +149,7 @@ let ax=traction-pressure*Math.min([13,16,19,17,21][kit[2]],maxGrip*.99)
 ax=clamp(ax,-maxGrip*.96,maxGrip*.96)
 let shoulder=!realWorld&&Math.abs(x)>2.65?clamp((Math.abs(x)-2.65)/.85,0,1):0
 let resistance=.035+shoulder*(.12+.008*speed)+(.018+.002*kit[12])*speed*speed/weight+engineBrake
-let acc=ax-resistance;if(gas&&!brake)acc=Math.max(acc,14*(1-speed/(1200/3.6)))
+let acc=ax-resistance;if(gas&&!brake)acc=Math.max(acc,25*(1-speed/(1200/3.6)))
 let before=speed
 speed=clamp(speed+acc*dt,0,1200/3.6)
 fuelTick(dt,gas&&!brake,torque,rpm,(before+speed)*.5*dt)
@@ -954,7 +954,7 @@ let rails=$('homePage').querySelectorAll('.rack');rails[0].scrollTop=Math.max(0,
 showroom();$('straight').disabled=$('driveNow').disabled=$('town').disabled=removed>=0;$('homePage').onclick=e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
 if(b.id==='removePart'){removed=removed<0?activePart:-1;reset();return workshop()}
 if(b.id==='swap')return $('garageTab').click()
-if(removed>=0&&["driveNow","town"].includes(b.id))return;if(b.id==='straight'&&removed<0){$('free').click();z=0;sprint=true;trackCell=Infinity;return}
+if(removed>=0&&["driveNow","town"].includes(b.id))return;if(b.id==='straight'&&removed<0){$('free').click();z=0;sprint=true;trackCell=Infinity;selectedTruck=11;kit[0]=11;kit[3]=9;kit[15]=3;kit[16]=1;tune();limits.splice(0,limits.length,100,220,350,500,650,800,950,1100,1200,1400);gear=1;speed=0;reset();return}
 if(b.id==='driveNow')return $('free').click()
 if(b.id==='town')return realButton.click()
 if(d.part!=null){if(removed<0){activePart=+d.part;hood=activePart===0}}
