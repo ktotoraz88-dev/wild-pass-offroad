@@ -149,7 +149,7 @@ let ax=traction-pressure*Math.min([13,16,19,17,21][kit[2]],maxGrip*.99)
 ax=clamp(ax,-maxGrip*.96,maxGrip*.96)
 let shoulder=!realWorld&&Math.abs(x)>2.65?clamp((Math.abs(x)-2.65)/.85,0,1):0
 let resistance=.035+shoulder*(.12+.008*speed)+(.018+.002*kit[12])*speed*speed/weight+engineBrake
-let acc=ax-resistance;if(gas&&!brake)acc=Math.max(acc,25*(1-speed/(5000/3.6)))
+let acc=ax-resistance;if(gas&&!brake)acc=Math.max(acc,25*(1-speed/(5000/3.6)));if(sprint&&gas&&!brake)acc=Math.max(acc,45*(1-speed/(5000/3.6)))
 let before=speed
 speed=clamp(speed+acc*dt,0,5000/3.6)
 fuelTick(dt,gas&&!brake,torque,rpm,(before+speed)*.5*dt)
@@ -805,7 +805,7 @@ modelIndex=selectedTruck
 while(playerCar.children.length){let o=playerCar.children[0];playerCar.remove(o);o.traverse(v=>{if(v.isMesh)v.geometry.dispose()})}
 carWheels=buildCar(playerCar,carBody,selectedTruck)
 }
-const engines=[['1.6 MPI',109,0],['2.0 MPI',143,38],['2.5 Turbo',225,86],['1.8 Sport',160,19],['3.0 V6',280,112],['3.2 R6 Turbo',410,145],['4.4 V8',510,170],['5.0 V8 Kompressor',680,202],['5.2 V10',750,226],['6.5 V12',860,260],['V12 Twin Turbo',1200,320],['8.0 V16 Quad Turbo',2000,445],['3.2 R6',343,125],['4.0 V8 Biturbo',612,201],['3.8 Twin Turbo',570,179],['1.4 Turbo',150,12],['2.0 Diesel',190,62],['2.0 Turbo',300,76]]
+const engines=[['1.6 MPI',109,0],['2.0 MPI',143,38],['2.5 Turbo',225,86],['1.8 Sport',160,19],['3.0 V6',280,112],['3.2 R6 Turbo',410,145],['4.4 V8',510,170],['5.0 V8 Kompressor',680,202],['5.2 V10',750,226],['6.5 V12',860,260],['V12 Twin Turbo',1200,320],['8.0 V16 Quad Turbo',10000,445],['3.2 R6',343,125],['4.0 V8 Biturbo',612,201],['3.8 Twin Turbo',570,179],['1.4 Turbo',150,12],['2.0 Diesel',190,62],['2.0 Turbo',300,76]]
 const boxes=[[55,92,132,174,218,260],[48,80,115,151,190,226],[62,103,148,195,244,291],[65,110,164,230,300],[62,102,146,193,240,290,345],[58,95,134,176,220,267,315,370],[63,103,143,183,224,266,309,353,399,455],[58,85,121,165,218,285,365,455],[58,92,134,170,210,252,297,355,420],[74,128,182,239,306,380]]
 const parts=[
 ['Двигатель',engines.map(([n,h])=>n+' · '+h+' л.с.')],
