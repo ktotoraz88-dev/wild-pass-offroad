@@ -96,7 +96,7 @@ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(deviceP
 const mat=(color)=>new T.MeshStandardMaterial({color});const asphalt=mat(0x42464a),grass=mat(0x687d42),white=mat(0xe5e5db),rubber=mat(0x202020),steel=mat(0x777e84),orange=mat(0xc95b19),glass=mat(0x263e50);function box(parent,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 const ground=box(scene,0,-.2,0,1800,.3,1800,grass);const road=new T.Group();scene.add(road);for(let i=-12;i<=12;i++){const z=i*80;box(road,0,0,z,12,.08,80,asphalt);for(let x of [-5.7,5.7])box(road,x,.05,z,.12,.02,80,white);for(let j=0;j<8;j++)box(road,0,.05,z-35+j*10,.14,.02,4,white);for(let side of [-1,1]){box(road,side*7,.45,z,.15,.9,80,steel);for(let j=0;j<4;j++){let x=side*(15+(((i+24)%12*((i+24)%12)+j*13)%20));let zz=z+j*19;box(road,x,1.5,zz,.35,3,.35,mat(0x66513b));let tree=new T.Mesh(new T.ConeGeometry(2.4,6,7),mat(0x36552c));tree.position.set(x,5,zz);road.add(tree)}}}
 const truck=new T.Group();scene.add(truck);box(truck,0,1.05,0,2.45,.45,7,steel);box(truck,0,2.35,-2.1,2.5,2.5,2.3,orange);box(truck,0,2.85,-3.27,2.18,.85,.035,glass);box(truck,0,1.65,-3.3,2.1,.55,.06,rubber);for(let x of [-.9,.9])box(truck,x,1.35,-3.35,.4,.25,.1,white);box(truck,0,2.1,1.3,2.5,1.65,4.4,steel);box(truck,0,3,1.3,2.2,.1,4.1,rubber);const wheels=[];for(let z of [-2.3,1.2,2.65])for(let x of [-1.25,1.25]){const pivot=new T.Group();pivot.position.set(x,.59,z);truck.add(pivot);const tire=new T.Mesh(new T.CylinderGeometry(.59,.59,.42,24),rubber);tire.rotation.z=Math.PI/2;pivot.add(tire);const hub=new T.Mesh(new T.CylinderGeometry(.3,.3,.44,16),steel);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push({pivot,tire,hub,front:z<0})}
-const limits=[55,92,132,174,218,260]
+const limits=[100,220,400,650,900,1200]
 let cvLimit=58,cvSport=false
 const cvt=()=>kit[3]===7
 const gearLabel=()=>cvt()?(cvSport?'S':'D'):($('auto').selectedIndex?'M':'A')+gear
@@ -131,7 +131,7 @@ pressure+=((brake?1:0)-pressure)*(1-Math.exp(-dt*52))
 let radius=isCar?.32:.59,ratio=8000*radius*Math.PI/30*3.6/limit
 let torque=torqueMax*Math.min(.76+.24*clamp((rpm-1200)/2350,0,1),5350/Math.max(1,rpm))*(.82+.18*boost)*(1-.09*clamp((rpm-6900)/1100,0,1))
 let drive=gas&&!brake&&!shift&&raw<8000?torque*ratio*.88/radius/(mass*(1.18-.035*kit[17])):0
-let maxGrip=mu*9.81*(mu<.3?[1,.8,1.55,1.32,.56]:mu<.7?[1.1,1.02,1.14,1.23,.81]:[1.18,1.32,1.07,1.13,1.45])[kit[1]]
+let maxGrip=Math.max(4.5,mu)*9.81*(mu<.3?[1,.8,1.55,1.32,.56]:mu<.7?[1.1,1.02,1.14,1.23,.81]:[1.18,1.32,1.07,1.13,1.45])[kit[1]]
 maxGrip*=1+kit[12]*speed**2*.000018
 let drivenShare=driveMode===0?.68:driveMode===1?.96:driveMode===3?1:.8
 let launch=clamp((torqueMax-400)/1500,0,1)*clamp(1-speed/37,0,1)
@@ -148,10 +148,10 @@ maxGrip*=1+pressure*([.19,.3,.38,.35,.44][kit[2]]+clamp(speed/66,0,1)*.19)*(mu<.
 let ax=traction-pressure*Math.min([13,16,19,17,21][kit[2]],maxGrip*.99)
 ax=clamp(ax,-maxGrip*.96,maxGrip*.96)
 let shoulder=!realWorld&&Math.abs(x)>2.65?clamp((Math.abs(x)-2.65)/.85,0,1):0
-let resistance=.135+shoulder*(.6+.035*speed)+(.442+.035*kit[12]+.15*clamp((speed-45)/55,0,1))/weight*speed*speed+engineBrake
-let acc=ax-resistance
+let resistance=.035+shoulder*(.12+.008*speed)+(.018+.002*kit[12])*speed*speed/weight+engineBrake
+let acc=ax-resistance;if(gas&&!brake)acc=Math.max(acc,14*(1-speed/(1200/3.6)))
 let before=speed
-speed=clamp(speed+acc*dt,0,limits.at(-1)/3.6)
+speed=clamp(speed+acc*dt,0,1200/3.6)
 fuelTick(dt,gas&&!brake,torque,rpm,(before+speed)*.5*dt)
 if(brake&&before>0){
  if(!stopStart&&before>5){stopStart=Math.round(before*3.6);stopPath=stopTime=0}
@@ -166,7 +166,7 @@ steer+=(steerGoal-steer)*(1-Math.exp(-dt*[10,14,18,12,20][kit[4]]))
 let desired=speed*Math.tan(steer)/wheelbase
 let actual=clamp(desired,-lateralGrip/Math.max(1,speed),lateralGrip/Math.max(1,speed))
 yaw+=(actual-yaw)*(1-Math.exp(-dt*(14+10*mu)))
-let targetSlip=clamp((desired-actual)*.22 + yaw*(.86-mu)*.28,-.48,.48)*Math.min(1,speed/8)
+let targetSlip=0
 slip+=(targetSlip-slip)*(1-Math.exp(-dt*(assist?3+8*mu:2+4*mu)))
 let curve=realWorld?0:roadBend(z)
 heading+=(yaw-curve*speed)*dt
