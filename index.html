@@ -7,8 +7,8 @@ body{background:#102029}#hud,#help,button,select{background:#101d29ed;color:#f6f
 <label>Откуда<select id="from"></select>Куда<select id="to"></select></label>
 <label>Режим<select id="cargo"><option>Поездка</option><option>Прогулка</option><option>Дальний маршрут</option></select></label>
 <label>Трасса<select id="toll"><option>Бесплатная · повороты</option><option>Платная · прямая</option></select></label><small>Игровые маршруты России · масштаб 1 к 100. В свободной езде и Казани платим 250 ₽ за км.</small><p id="info"></p><nav><button id="take" class="go">Начать маршрут</button><button id="free">Свободная езда</button></nav></section>
-<section id="settings" hidden><label>Коробка · 5–10 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Погода<select id="weather"><option>Ясно</option><option>Дождь</option><option>Снег</option></select></label><label>Громкость<input type="range" id="volume" min="0" max="100" value="44"></label><label>Графика<select id="quality"><option>Высокая</option><option>Экономная</option></select></label>Легковые автомобили · 5–10 передач или CVT · 8 000 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение (CVT — обычный/спорт) · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><div class="hero"><small>ТОПЛИВО</small><p id="fuelStatus"></p><button id="refuel">Заправить</button> <button id="emergency" hidden>Аварийные 3 л</button></div><b id="balance"></b></dialog><script type="module">
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+<section id="settings" hidden><label>Коробка · 5–10 передач<select id="auto"><option>Автомат</option><option>Ручная</option></select></label><label>Чувствительность мыши<input id="sens" type="range" min="20" max="160" value="80"></label><label>Погода<select id="weather"><option>Ясно</option><option>Дождь</option><option>Снег</option></select></label><label>Громкость<input type="range" id="volume" min="0" max="100" value="44"></label><label>Графика<select id="quality"><option>Высокая</option><option selected>Экономная</option></select></label>Легковые автомобили · 5–10 передач или CVT · 8 000 об/мин<p>W газ · S тормоз · мышь или ← → руль · A/D ручное переключение (CVT — обычный/спорт) · M автомат · C камера · R вернуть на полосу · Esc пауза</p></section><div class="hero"><small>ТОПЛИВО</small><p id="fuelStatus"></p><button id="refuel">Заправить</button> <button id="emergency" hidden>Аварийные 3 л</button></div><b id="balance"></b></dialog><script type="module">
+import * as T from './three.module.min.js';
 const scene=new T.Scene();scene.background=new T.Color(0xa6c8df);scene.fog=new T.FogExp2(0xa6c8df,.0018);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,1800);const canvas=document.createElement('canvas')
 let renderer
 try{renderer=new T.WebGLRenderer({antialias:true})}catch{
@@ -92,7 +92,7 @@ c.fillStyle='#252930';c.fillRect(-82,-12,164,14)
 for(let i of [-1,1]){c.fillStyle=pressure>.03?'#ff3820':'#911e24';c.fillRect(i*59-22,-42,44,16);c.fillStyle='#ffae82';c.fillRect(i*59-19,-39,38,3)}
 c.fillStyle='#ecede7';c.fillRect(-24,-29,48,13);c.fillStyle='#18202a';c.textAlign='center';c.font='bold 10px monospace';c.fillText('В 116 РТ',0,-19);c.fillStyle='#eee';c.font='bold 8px system-ui';c.fillText(garageVehicles[selectedTruck][0],0,-39);c.restore()}
 }
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);scene.add(new T.HemisphereLight(0xe4f3ff,0x59613d,2));const sun=new T.DirectionalLight(0xffe6c1,2.4);sun.position.set(-50,90,30);scene.add(sun);
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(1);renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);scene.add(new T.HemisphereLight(0xe4f3ff,0x59613d,2));const sun=new T.DirectionalLight(0xffe6c1,2.4);sun.position.set(-50,90,30);scene.add(sun);
 const mat=(color)=>new T.MeshStandardMaterial({color});const asphalt=mat(0x42464a),grass=mat(0x687d42),white=mat(0xe5e5db),rubber=mat(0x202020),steel=mat(0x777e84),orange=mat(0xc95b19),glass=mat(0x263e50);function box(parent,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 const ground=box(scene,0,-.2,0,1800,.3,1800,grass);const road=new T.Group();scene.add(road);for(let i=-12;i<=12;i++){const z=i*80;box(road,0,0,z,12,.08,80,asphalt);for(let x of [-5.7,5.7])box(road,x,.05,z,.12,.02,80,white);for(let j=0;j<8;j++)box(road,0,.05,z-35+j*10,.14,.02,4,white);for(let side of [-1,1]){box(road,side*7,.45,z,.15,.9,80,steel);for(let j=0;j<4;j++){let x=side*(15+(((i+24)%12*((i+24)%12)+j*13)%20));let zz=z+j*19;box(road,x,1.5,zz,.35,3,.35,mat(0x66513b));let tree=new T.Mesh(new T.ConeGeometry(2.4,6,7),mat(0x36552c));tree.position.set(x,5,zz);road.add(tree)}}}
 const truck=new T.Group();scene.add(truck);box(truck,0,1.05,0,2.45,.45,7,steel);box(truck,0,2.35,-2.1,2.5,2.5,2.3,orange);box(truck,0,2.85,-3.27,2.18,.85,.035,glass);box(truck,0,1.65,-3.3,2.1,.55,.06,rubber);for(let x of [-.9,.9])box(truck,x,1.35,-3.35,.4,.25,.1,white);box(truck,0,2.1,1.3,2.5,1.65,4.4,steel);box(truck,0,3,1.3,2.2,.1,4.1,rubber);const wheels=[];for(let z of [-2.3,1.2,2.65])for(let x of [-1.25,1.25]){const pivot=new T.Group();pivot.position.set(x,.59,z);truck.add(pivot);const tire=new T.Mesh(new T.CylinderGeometry(.59,.59,.42,24),rubber);tire.rotation.z=Math.PI/2;pivot.add(tire);const hub=new T.Mesh(new T.CylinderGeometry(.3,.3,.44,16),steel);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push({pivot,tire,hub,front:z<0})}
@@ -602,7 +602,7 @@ txt(tach?'×1000 об/мин':'км/ч',0,-28,9,'#a4b1bf')
 txt(tach?Math.round(rpm):Math.round(value),0,49,21)
 c.rotate(a+span*p);c.shadowBlur=5;c.shadowColor='#ff341c';c.fillStyle='#ff4a31';c.beginPath();c.moveTo(-17,-2.5);c.lineTo(86,-.8);c.lineTo(86,.8);c.lineTo(-17,2.5);c.fill();c.shadowBlur=0;plate(-9,-9,18,18,9,silver);plate(-6,-6,12,12,6,'#151821');c.restore()}
 let vmax=scaleMax()
-instrument(-158,rpm/1000,8,8,true);instrument(158,speed*3.6,vmax,vmax>360?vmax/40:vmax/20,false)
+instrument(-158,rpm/1000,8,8,true);instrument(158,speed*3.6,vmax,Math.min(13,vmax>360?vmax/40:vmax/20),false)
 plate(-55,-78,110,156,9,'#050a11')
 txt(brand.toUpperCase(),0,-63,11,accent)
 txt(Math.round(speed*3.6),0,-31,39);txt('км/ч',0,-6,10,'#b7c8d7')
@@ -756,7 +756,7 @@ track.add(signs,signPosts)
 }
 let last=performance.now(),bank=0
 function frame(now){
-if(panel.open&&now-last<100){requestAnimationFrame(frame);return}
+if(panel.open){last=now;requestAnimationFrame(frame);return}
 let elapsed=(now-last)/1000,dt=elapsed>.5?.1:elapsed;last=now
 
 if(removed<0&&!panel.open&&(!realWorld||worldReady)){
@@ -827,7 +827,7 @@ const parts=[
 ['Диски',['Серебро','Бронза','Графит','Белые']],
 ['Привод',['Задний','Полный','Передний','Полный спорт']],
 ['Дифференциал',['Открытый','Блокировка']],
-['Маховик',['Стандарт','Лёгкий','Спортивный','Ультралёгкий']],['Дополнительный электромотор',['Выключен','+1 000 л.с.','+10 000 л.с.','+100 000 л.с.']]
+['Маховик',['Стандарт','Лёгкий','Спортивный','Ультралёгкий']],['Дополнительный электромотор',['Выключен','+1 000 л.с.','+10 000 л.с.','+100 000 л.с.']]]
 let builds=garageVehicles.map((v,i)=>[[1,1,1,1,1,1,12,13,5,13,6,13,13,6,13,5,14,14][i],0,i<6?1:2,i<6?0:5,1,0,i%10])
 try{let b=JSON.parse(localStorage.btGarage);if(Array.isArray(b))b.forEach((v,i)=>{if(i<builds.length&&Array.isArray(v))builds[i]=v})}catch{}
 const colors=['#92b7c8','#f09d35','#cc4545','#e7e9ef','#608c79','#858197','#262b34','#245bb9','#b0d53c','#8d49aa']
@@ -842,7 +842,7 @@ let wing=new T.Group();wing.name='wing';group.add(wing)
 for(let x of [-.54,.54])box(wing,x,.91+kit[12]*.06,1.81,.06,.17+kit[12]*.15,.12,dark)
 box(wing,0,.98+kit[12]*.14,1.81,1.55+kit[12]*.14,.065,.27,dark)
 }
-function scaleMax(){return limits.at(-1)<=260?260:limits.at(-1)<=320?320:limits.at(-1)<=400?400:Math.ceil(limits.at(-1)/40)*40}
+function scaleMax(){if(sprint)return 5000;return limits.at(-1)<=260?260:limits.at(-1)<=320?320:limits.at(-1)<=400?400:Math.ceil(limits.at(-1)/40)*40}
 function tune(){
 kit=builds[selectedTruck]
 parts.forEach(([,options],i)=>{if(!Number.isInteger(kit[i])||!options[kit[i]])kit[i]=0})
@@ -970,4 +970,4 @@ $('home').onclick=()=>page('homePage');$('garageTab').onclick=()=>{garageDraw();
 $('refuel').onclick=()=>{let t=tank(),liters=Math.min(t.cap-t.liters,Math.floor(money/fuelPrice*10)/10);if(liters<.1)return;money-=Math.ceil(liters*fuelPrice);tanks[t.key]+=liters;saveFuel();fuelPanel();preview()}
 $('emergency').onclick=()=>{let t=tank();if(t.liters>.01||money>=fuelPrice)return;tanks[t.key]=3;saveFuel();fuelPanel()}
 atmosphere();$('from').value=0;preview();pause();requestAnimationFrame(frame)
-</script><script>window.addEventListener('error',()=>{document.querySelector('#err').textContent='Ошибка загрузки 3D. Проверь интернет и поддержку WebGL.'});</script></html>
+</script><script>window.addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG')return;let el=document.querySelector('#err');if(el)el.textContent='Ошибка запуска: '+(e.message||'не удалось загрузить 3D-модуль')});</script></html>
