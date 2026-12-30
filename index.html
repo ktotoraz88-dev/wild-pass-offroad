@@ -954,7 +954,7 @@ let rails=$('homePage').querySelectorAll('.rack');rails[0].scrollTop=Math.max(0,
 showroom();$('straight').disabled=$('driveNow').disabled=$('town').disabled=removed>=0;$('homePage').onclick=e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
 if(b.id==='removePart'){removed=removed<0?activePart:-1;reset();return workshop()}
 if(b.id==='swap')return $('garageTab').click()
-if(removed>=0&&["driveNow","town"].includes(b.id))return;if(b.id==='straight'&&removed<0){job=null;panel.close();realWorld=false;worldReady=false;worldGroup.visible=false;road.visible=forest.visible=true;sprint=true;trackCell=Infinity;travel=0;z=0;x=0;selectedTruck=11;kit[0]=11;kit[3]=9;kit[15]=3;kit[16]=1;tune();limits.splice(0,limits.length,120,260,430,680,980,1380,1900,2600,3600,5000);gear=1;speed=0;reset();return}
+if(removed>=0&&["driveNow","town"].includes(b.id))return;if(b.id==='straight'&&removed<0){job=null;panel.close();realWorld=false;worldReady=false;worldGroup.visible=false;road.visible=forest.visible=true;sprint=true;trackCell=Infinity;travel=0;z=0;x=0;selectedTruck=11;builds[11][0]=11;builds[11][3]=9;builds[11][15]=3;builds[11][16]=1;tune();kit[0]=11;power=10000;torqueMax=power*7023/5350;limits.splice(0,limits.length,120,260,430,680,980,1380,1900,2600,3600,5000);gear=1;speed=0;reset();return}
 if(b.id==='driveNow')return $('free').click()
 if(b.id==='town')return realButton.click()
 if(d.part!=null){if(removed<0){activePart=+d.part;hood=activePart===0}}
